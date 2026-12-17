@@ -16,7 +16,7 @@ function applyLanguage(settings) {
     entry?.examples && entry.id !== "en"
       ? "“" + entry.examples[0] + "”"
       : prefs?.hypr
-        ? "Hold Alt and speak, or type…"
+        ? "Click the mic or hold Alt…"
         : tr(defaultPrompt);
   preview(spoken);
   refresh();
@@ -58,9 +58,11 @@ function refresh() {
   $("go").title = text
     ? tr("Run command")
     : voice
-      ? tr("End voice")
+      ? talking
+        ? "Click to send now"
+        : tr("End voice")
       : prefs?.hypr
-        ? "Hold to talk (or hold Alt)"
+        ? "Click and speak, or hold Alt"
         : tr("Start voice");
   $("go").setAttribute("aria-label", $("go").title);
   $("stop").hidden = !busy && !voice;
@@ -406,8 +408,6 @@ $("go").onpointerdown = (e) => {
 };
 $("go").onpointerup = $("go").onpointercancel = () => {
   if (!pressed) return;
-  if (performance.now() - pressed < 250)
-    status("Hold Alt, or hold this button, while you speak.");
   pressed = 0;
   sky.send("talk", false);
 };
@@ -537,6 +537,9 @@ sky.on("ui", async (name, data) => {
       break;
     case "status":
       status(data);
+      break;
+    case "closeSettings":
+      if (!$("settings").hidden) closeSettings();
       break;
     case "ear":
       if (data) openEar();

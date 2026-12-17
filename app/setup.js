@@ -661,6 +661,7 @@ window.addEventListener("focus", () => {
   }
 });
 function closeSettings() {
+  closeList?.();
   generation++;
   $("settings").hidden = true;
   $("command").hidden = false;

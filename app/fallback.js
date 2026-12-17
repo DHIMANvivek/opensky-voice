@@ -22,6 +22,9 @@ class Fallback {
   resting(choice) {
     return (this.until.get(key(choice)) ?? 0) > this.now();
   }
+  chosen(choice) {
+    this.until.delete(key(choice));
+  }
   pick(choices) {
     return choices.find((choice) => !this.resting(choice));
   }

@@ -26,8 +26,9 @@
             autocomplete="off"
             aria-label="Command"
           />
-          <div id="identity" hidden>
+          <div id="identity" role="button" title="Change the AI model" hidden>
             <span id="dot"></span><span id="activeModel"></span
+            ><span id="change" aria-hidden="true">▾</span
             ><span id="state" role="status"></span>
           </div>
         </div>
@@ -342,5 +343,6 @@
     <script src="drag.js"></script>
     <script src="setup.js"></script>
     <script src="setup-guide.js"></script>
+    <script src="picker.js"></script>
   </body>
 </html>

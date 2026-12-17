@@ -170,6 +170,20 @@ function navigation(step) {
   );
 }
 
+// Opening something and general questions don't need a picture of the screen.
+// Guessing wrong costs one extra step: the AI can ask for the picture.
+const blind = (text) =>
+  /^(?:(?:hey|ok(?:ay)?|please|now|just|can you|could you|aviator|opensky),? )*(?:open|launch|start|go to|visit|search|google|play|who|when|why|how (?:much|many|old|far|long|do|does|is)|what(?:'s|’s| is| are)|tell me|explain|translate|calculate|define)\s+\S/i.test(
+    text,
+  ) &&
+  !/\b(?:this|that|these|those|here|there|it|screen|page|tab|window|current|selected|button|click|doing|wrong|see|first|second|third|next|previous|last|result|link|same|again)\b/i.test(
+    text,
+  );
+const noPicture =
+  "(No picture of the screen was taken, to be quick. The open action works without one. If you need to see the screen, or use the mouse or keyboard, send one wait action first: its result has a picture. Otherwise just answer.)";
+const worksBlind = ({ action }) =>
+  ["open", "wait", "confirm", "mail"].includes(action);
+
 class Subscription {
   constructor(_, callbacks, Transport = Server) {
     Object.assign(this, callbacks);
@@ -345,14 +359,17 @@ class Subscription {
     }
     this.working = true;
     if (!turnController) this.heard = null;
-    this.status("Looking…");
-    const url = await this.frame();
+    const unseen = !audio && blind(text);
+    if (!unseen) this.status("Looking…");
+    const url = unseen ? "" : await this.frame();
     if (this.closed || g !== this.generation) return;
     this.status("Thinking…");
-    const hint = this.observe && (await this.observe(url));
+    const hint = unseen ? noPicture : this.observe && (await this.observe(url));
+    if (unseen) await this.observe?.("");
+    else this.pictures = (this.pictures || 0) + 1;
     if (this.closed || g !== this.generation) return;
     const input = [
-      { type: "image", url },
+      ...(unseen ? [] : [{ type: "image", url }]),
       ...(hint ? [{ type: "text", text: hint, text_elements: [] }] : []),
       audio
         ? { type: "audio", url: audio }
@@ -373,7 +390,7 @@ class Subscription {
       this.abort(turn.id);
       return;
     }
-    this.current = { id: turn.id, reply: "", rounds: 0 };
+    this.current = { id: turn.id, reply: "", rounds: 0, unseen };
     for (const event of early) {
       if (this.closed || g !== this.generation) return;
       await this.receive(event);
@@ -396,7 +413,7 @@ class Subscription {
       (active.seen ??= new Set()).add(id);
       if (p.tool !== "desktop" || ++active.rounds > 60)
         throw Error("Paused. Ask to continue.");
-      const steps = p.arguments?.steps;
+      let steps = p.arguments?.steps;
       // Codex can exceed the schema limit by appending a wait, or pick a key
       // or app that doesn't exist. Let it replan once, before any input is
       // sent. Never replay a partial batch.
@@ -424,9 +441,20 @@ class Subscription {
       }
       active.pending = true;
       this.heard = null;
-      let result;
+      let result,
+        skipped = "";
+      // Nothing may be clicked or typed before the AI has seen the screen.
+      if (active.unseen) {
+        validate(steps);
+        const end = steps.findIndex((s) => !worksBlind(s));
+        if (end !== -1) {
+          skipped = `Only the first ${end} of ${steps.length} actions ran, because you had not seen the screen yet. Look at the picture and continue.`;
+          steps = steps.slice(0, end);
+        }
+        active.unseen = false;
+      }
       try {
-        result = await this.act(validate(steps));
+        if (steps.length || !skipped) result = await this.act(validate(steps));
       } catch (e) {
         if (this.current !== active) return;
         throw e;
@@ -438,6 +466,7 @@ class Subscription {
       const hint = this.observe && (await this.observe(imageUrl));
       if (this.current !== active) return;
       active.pending = false;
+      this.pictures = (this.pictures || 0) + 1;
       this.server.send({
         id,
         result: {
@@ -445,7 +474,9 @@ class Subscription {
           contentItems: [
             {
               type: "inputText",
-              text: [result || "Executed", hint].filter(Boolean).join("\n"),
+              text: [skipped || result || "Executed", hint]
+                .filter(Boolean)
+                .join("\n"),
             },
             { type: "inputImage", imageUrl },
           ],
@@ -502,4 +533,4 @@ class Subscription {
     }
   }
 }
-module.exports = { Subscription, Server };
+module.exports = { Subscription, Server, blind };

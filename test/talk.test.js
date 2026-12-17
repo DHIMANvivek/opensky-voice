@@ -297,3 +297,21 @@ test("when the two microphones disagree, the surer one is believed", async () =>
   assert.equal(read.length, 2);
   assert.deepEqual(events, ["start", "end", "submit open my chrome"]);
 });
+
+test("without the key, an unsure sentence is asked about after the pause", async () => {
+  const { talk, events } = setup({
+    every: 20,
+    recognize: async () => ({
+      text: "open my chrome",
+      start: 0,
+      end: 0.5,
+      sure: -0.45,
+    }),
+    doubt: (maybe) => events.push("doubt " + maybe),
+  });
+  talk.answer();
+  for (let i = 0; i < 100; i++) talk.audio(Buffer.alloc(640, i < 30 ? 20 : 0));
+  await wait(80);
+  await talk.finished();
+  assert.deepEqual(events, ["start", "end", "doubt open my chrome"]);
+});

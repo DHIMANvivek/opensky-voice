@@ -6,7 +6,7 @@
   --ink: light-dark(#1a3529, #f3fdf9);
   --muted: light-dark(#688276, #b0c9be);
   --line: light-dark(#1e433219, #ffffff21);
-  --surface: light-dark(#fbfefdfa, #192520fa);
+  --surface: light-dark(#fbfefd, #192520);
   --blue: light-dark(#118c55, #98f0c8);
 }
 body {
@@ -315,6 +315,7 @@ footer {
   padding: 4px;
 }
 #identity {
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -581,4 +582,73 @@ footer button {
   width: 100%;
   padding: 10px;
   margin-top: 10px;
+}
+#identity:hover {
+  color: var(--ink);
+}
+
+select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 30px !important;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50%) !important;
+  background-position:
+    right 17px center,
+    right 12px center !important;
+  background-size: 5px 5px !important;
+  background-repeat: no-repeat !important;
+}
+.picker {
+  margin-top: 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.picker input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.picker .rows {
+  position: relative;
+  max-height: 260px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  overflow-y: auto;
+}
+.picker small {
+  display: block;
+  padding: 8px 10px 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.picker button {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+}
+.picker button:hover,
+.picker button:focus-visible {
+  background: var(--line);
+}
+.picker button[aria-selected="true"] {
+  color: var(--blue);
+}
+.picker button[aria-selected="true"]::after {
+  content: "✓";
+  float: right;
+}
+#command + .picker {
+  margin: 0 10px 10px;
 }

@@ -156,7 +156,7 @@ class Talk {
     if (!best.text || fit(best) >= guess || safe.test(best.text)) return best;
     if (now.checking && fit(best) >= noise && yes.test(best.text)) return best;
     const maybe = fit(best) >= noise ? best.text : "";
-    return { text: "", maybe, unclear: true };
+    return { ...best, text: "", maybe, unclear: true };
   }
   async read(now, signal) {
     const none = { text: "", start: Infinity };
@@ -195,10 +195,12 @@ class Talk {
     if (now.reading) return;
     const controller = (now.reading = new AbortController());
     this.hear(now, controller.signal)
-      .then(({ text, end, parts, length }) => {
-        if (this.now !== now || now.ending || !text) return;
+      .then(({ text, maybe, end, parts, length }) => {
+        if (this.now !== now || now.ending) return;
+        // Unsure, but someone did speak: ask about it instead of waiting on.
+        if (!text && !(now.auto && maybe && clear(parts))) return;
         now.heard = true;
-        this.partial(text);
+        if (text) this.partial(text);
         // Done speaking, unless more was said while this was being read.
         if (!now.auto || length / 50 - end < this.pause) return;
         if (clear(parts.slice(length))) return;

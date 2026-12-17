@@ -34,6 +34,8 @@ contextBridge.exposeInMainWorld("sky", {
         "automaticUpdates",
         "pointerMode",
         "account",
+        "aiModels",
+        "useModel",
         "routerModels",
         "gatewayModels",
         "localModels",

@@ -563,8 +563,9 @@ async function media(kind, arg, output = view) {
         })
         .toDataURL();
     }
-    if (Math.max(width, height) > 1440)
-      img = img.resize(width >= height ? { width: 1440 } : { height: 1440 });
+    // Every picture costs time and tokens, and 1280 still reads well.
+    if (Math.max(width, height) > 1280)
+      img = img.resize(width >= height ? { width: 1280 } : { height: 1280 });
     return "data:image/jpeg;base64," + img.toJPEG(78).toString("base64");
   }
   return new Promise((resolve, reject) => {
@@ -984,9 +985,17 @@ const choicesNow = () =>
     defaults,
   });
 const serviceName = (id) =>
-  ({ chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", api: "OpenAI" })[
-    id
-  ] || "OpenRouter";
+  ({
+    chatgpt: "ChatGPT",
+    claude: "Claude",
+    gemini: "Gemini",
+    api: "OpenAI",
+    vercel: "Vercel",
+    custom: "Custom",
+    ollama: "Ollama",
+    studio: "MonstarX Studio",
+    minicpm: "MiniCPM",
+  })[id] || "OpenRouter";
 function useAI(choice) {
   const own = {
     provider: provider(),
@@ -1167,6 +1176,70 @@ ipcMain.handle("save", (_, prefs) => {
   stop();
   return settings();
 });
+// Every AI that is ready to use, for the list on the bar. The full list asks the
+// command-line apps which models the account has, which takes a second or two.
+let offered = { at: 0, chatgpt: [], claude: [] };
+async function findModels() {
+  if (Date.now() - offered.at < 10 * 60000) return;
+  const claudeModels = async () => {
+    const client = new Session();
+    try {
+      return (await client.account()) ? await client.models() : [];
+    } finally {
+      client.close();
+    }
+  };
+  const [chatgpt, claude] = await Promise.all([
+    account(false).catch(() => []),
+    claudeModels().catch(() => []),
+  ]);
+  // Try again next time when one of them didn't answer.
+  const at = chatgpt.length && claude.length ? Date.now() : 0;
+  offered = { at, chatgpt, claude };
+}
+function readyModels() {
+  const own = provider();
+  const models = modelSettings(config);
+  const keys = credentials(config);
+  const list = [];
+  const add = (id, model, name = model) => {
+    if (model && !list.some((m) => m.provider === id && m.model === model))
+      list.push({
+        provider: id,
+        model,
+        name,
+        service: serviceName(id),
+        current: id === own && model === models[id],
+      });
+  };
+  for (const m of offered.chatgpt) add("chatgpt", m.id);
+  for (const id of chatgptModels) add("chatgpt", id);
+  for (const m of offered.claude) add("claude", m.id, m.name);
+  for (const id of ["openrouter", "gemini", "vercel", "api"])
+    if (keys[id]?.saved || keys[id]?.env) add(id, models[id]);
+  add(own, models[own]);
+  return list.sort((a, b) => a.service.localeCompare(b.service));
+}
+ipcMain.handle("aiModels", async (_, all) => {
+  if (all) await findModels();
+  return readyModels();
+});
+ipcMain.handle("useModel", (_, id, model) => {
+  if (!readyModels().some((m) => m.provider === id && m.model === model))
+    throw Error("That model isn’t available.");
+  const next = {
+    ...config,
+    provider: id,
+    models: { ...config.models, [id]: model },
+  };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  stop();
+  backups.chosen({ provider: id, model });
+  useAI(null);
+  warm();
+  return settings();
+});
 ipcMain.on("resize", (event, height, settings) => {
   if (
     !bar ||
@@ -1297,6 +1370,13 @@ const asks = (message) =>
   /\?["”’')*\s]*$|\?\s/.test(message.trim().split("\n").at(-1));
 function replied(message, checking) {
   finish(message);
+  // Each request sends the earlier pictures again. After a while start afresh,
+  // in the background, unless there is a question to answer.
+  if (live?.pictures > 15 && !voice && !asks(message)) {
+    live.close();
+    live = null;
+    warm();
+  }
   if (!driver.hypr || !byVoice || voice || showingSettings || reviewing())
     return;
   if (!asks(message) || bar.isDestroyed() || !bar.isVisible()) return;
@@ -1343,10 +1423,12 @@ const talk = new Talk({
     }
     clearTimeout(idleTimer);
     if (!bar.isVisible()) visibility.reveal();
+    if (showingSettings) ui("closeSettings");
+    showingSettings = false;
     // Keep the question in view while it is being answered.
-    ui("talk", answering ? "answer" : true);
+    ui("talk", answering && question ? "answer" : true);
     if (answering) watchEscape();
-    else status(tr("Listening…"));
+    if (!answering || !question) status(tr("Listening…"));
     warm();
   },
   end: () => ui("talk", false),
@@ -1369,7 +1451,7 @@ const talk = new Talk({
   },
   quiet() {
     ui("reset");
-    finish(question);
+    finish(question || "I didn’t hear anything. Click the mic and speak.");
   },
   // Half understood. Asking is quicker than saying it again, and safer than
   // doing it.
@@ -1412,11 +1494,21 @@ function talkKey(down) {
     tapped = !!talk.now?.waiting;
     return talk.up();
   }
-  if (voice || reviewing() || showingSettings || !config.onboarded) return;
+  if (voice || reviewing() || !config.onboarded) return;
   if (!bar || bar.isDestroyed()) return;
   talk.down();
 }
-ipcMain.on("talk", (_, down) => talkKey(down === true));
+// The button works like the key while it is held. A click listens without
+// holding, and sends after a pause or the next click.
+ipcMain.on("talk", (_, down) => {
+  const clicked = down !== true && !!talk.now?.waiting;
+  talkKey(down === true);
+  if (!clicked) return;
+  tapped = false;
+  question = "";
+  setContext();
+  talk.answer();
+});
 ipcMain.on("talkDone", () => {
   if (!talk.now?.ended) return;
   busy = true;

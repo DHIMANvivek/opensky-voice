@@ -13,7 +13,9 @@ function dragThroughHyprland() {
       if (
         pointer !== null ||
         e.button !== 0 ||
-        e.target.closest("button, input, textarea, select, summary, a, label")
+        e.target.closest(
+          "button, input, textarea, select, summary, a, label, [role=button]",
+        )
       )
         return;
       pointer = e.pointerId;

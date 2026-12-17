@@ -375,7 +375,7 @@ test("noise never hides the bar while local Whisper is listening", async () => {
 });
 
 test("a pause between words doesn't split a spoken request", async () => {
-  const { bot, events, push } = withWhisper(() => "Open my notes from today");
+  const { bot, events, push } = withWhisper(() => "Find my notes from today");
   await bot.voiceReady();
   for (let i = 0; i < 4; i++) {
     push(9, true);

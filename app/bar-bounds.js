@@ -4,11 +4,15 @@ const compact = { width: 360, height: 62 };
 // display edge may have to shift, but closing it should undo that shift.
 // Dragging either size establishes a new anchor on the current display.
 class BarBounds {
-  place(area, current, height, settings = false) {
-    const width = Math.min(area.width, settings ? 480 : compact.width);
+  place(area, current, height, size = "") {
+    const widths = { wide: 480, large: 760 };
+    const width = Math.min(
+      area.width,
+      widths[size === true ? "wide" : size] || compact.width,
+    );
     height = Math.min(
       area.height,
-      670,
+      size === "large" ? area.height * 0.9 : 670,
       Math.max(compact.height, Math.ceil(height)),
     );
     if (!current) {

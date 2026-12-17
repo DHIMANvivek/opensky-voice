@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld("sky", {
         "talk",
         "talkDone",
         "talkFailed",
+        "openLink",
       ].includes(name)
     )
       ipc.send(name, ...args);

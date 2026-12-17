@@ -253,3 +253,23 @@ test("pointer focus and jumps are paused once during a task and always put back"
   assert.deepEqual(await run(false, 1), ["true 2", "false 1"]);
   assert.deepEqual(await run(true, 0), ["true 0", "true 0"]);
 });
+
+test("a busy Hyprland is asked again, but an action is never repeated", async () => {
+  const { patient } = require("../app/linux");
+  let calls = 0;
+  const exec = patient(async () => {
+    if (++calls < 3) throw Error("busy");
+    return "ok";
+  }, 1);
+  assert.equal(await exec("hyprctl", ["-j", "clients"]), "ok");
+  assert.equal(calls, 3);
+  for (const [file, args] of [
+    ["hyprctl", ["dispatch", "hl.dsp.window.close({})"]],
+    ["hyprctl", ["dispatch", "hl.dsp.focus({ workspace = 2 })"]],
+    ["wlrctl", ["pointer", "click", "left"]],
+  ]) {
+    calls = 0;
+    await assert.rejects(exec(file, args), /busy/);
+    assert.equal(calls, 1);
+  }
+});

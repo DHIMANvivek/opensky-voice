@@ -198,6 +198,12 @@ async function recognize(wav, request, signal, language, home, context) {
   form.append("temperature", "0");
   form.append("language", token);
   form.append("translate", "false");
+  // Whisper's own settings for what counts as speech drop a voice that is not
+  // much louder than the room, and cut words at their edges. Whisper then
+  // guesses the missing half.
+  form.append("vad_threshold", "0.3");
+  form.append("vad_speech_pad_ms", "250");
+  form.append("vad_min_speech_duration_ms", "120");
   const hint =
     [vocabulary[token], token === "en" && context].filter(Boolean).join(" ") ||
     undefined;

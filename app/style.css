@@ -195,13 +195,21 @@ i:last-child {
   }
 }
 #said {
-  margin: 0 14px;
-  padding: 7px 0;
+  margin: 0 14px 7px;
+  padding: 7px 0 0;
   border-top: 1px solid var(--line);
   font-size: 13px;
   line-height: 1.35;
   overflow-wrap: anywhere;
-  max-height: 5.5em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  cursor: pointer;
+}
+#said.open {
+  display: block;
+  max-height: 9em;
   overflow-y: auto;
 }
 #said::before {
@@ -215,19 +223,113 @@ i:last-child {
   margin: 0 14px;
 }
 #response {
-  align-items: flex-start;
-  justify-content: space-between;
+  display: block;
+  position: relative;
   padding: 6px 0 8px;
 }
 #answer {
   user-select: text;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
-  max-height: 180px;
+  max-height: 340px;
   overflow: auto;
-  padding-top: 3px;
+  margin-right: 22px;
+  padding: 3px 4px 0 0;
+}
+#answer > * {
+  margin: 0 0 8px;
+}
+#answer > :last-child {
+  margin-bottom: 0;
+}
+#answer p {
+  color: var(--ink);
+  font-size: inherit;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+#answer h4 {
+  font-size: 14px;
+  color: var(--blue);
+}
+#answer ul,
+#answer ol {
+  padding-left: 20px;
+}
+#answer li {
+  margin: 2px 0;
+}
+#answer a {
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+#answer code,
+#answer pre {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--line);
+  font-size: 12px;
+}
+#answer pre {
+  padding: 8px 10px;
+  white-space: pre-wrap;
+}
+#answer .table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#answer table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+#answer th,
+#answer td {
+  padding: 6px 9px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+#answer th {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+#answer tr + tr td {
+  border-top: 1px solid var(--line);
+}
+#answer,
+#said,
+#settings {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+#answerTools {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 0 -8px;
+}
+#answerTools button {
+  color: var(--blue);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+#answerTools button:hover {
+  background: var(--line);
+}
+main.large #answer {
+  max-height: var(--tall);
+  font-size: 15px;
+}
+main.large #answer table {
+  font-size: 14px;
 }
 #dismiss {
+  position: absolute;
+  top: 5px;
+  right: -6px;
   font-size: 19px;
   padding: 0 6px;
 }

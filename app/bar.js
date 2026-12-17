@@ -39,7 +39,13 @@ function resizeBar() {
     panel.offsetHeight +
     parseFloat(style.marginTop) +
     parseFloat(style.marginBottom);
-  sky.send("resize", height, !$("settings").hidden);
+  const open = !$("settings").hidden;
+  sky.send(
+    "resize",
+    height,
+    open,
+    $("response").hidden ? "" : large ? "large" : wide ? "wide" : "",
+  );
 }
 new ResizeObserver(resizeBar).observe(panel);
 
@@ -78,16 +84,42 @@ function refresh() {
   $("identity").classList.toggle("listening", voice);
   syncResponse();
 }
+let answered = "",
+  wide = false;
+$("copy").onclick = () => {
+  const area = document.createElement("textarea");
+  area.value = answered;
+  document.body.append(area);
+  area.select();
+  const copied = document.execCommand("copy");
+  area.remove();
+  $("copy").textContent = copied ? "Copied" : "Copy";
+  setTimeout(() => ($("copy").textContent = "Copy"), 1200);
+};
+// A large window for long answers. It stays large until it is made small again.
+let large = false;
+$("expand").onclick = () => {
+  large = !large;
+  panel.classList.toggle("large", large);
+  panel.style.setProperty(
+    "--tall",
+    Math.max(340, Math.round(screen.availHeight * 0.68)) + "px",
+  );
+  $("expand").textContent = large ? "Make smaller" : "Expand";
+  resizeBar();
+};
+$("said").onclick = () => $("said").classList.toggle("open");
 function status(message) {
-  // The bar shows plain text, so leave out Markdown emphasis.
-  const text = message.replace(/\*\*(.+?)\*\*/g, "$1");
+  const text = message;
   listeningMessage = text === "Listening…" || text === tr("Listening…");
-  $("answer").textContent =
+  answered =
     wording && text === "Listening…"
       ? wording.listening + "…"
       : wording && text === "Done"
         ? wording.done
         : text;
+  wide = showAnswer($("answer"), answered, (url) => sky.send("openLink", url));
+  $("answerTools").hidden = answered.length < 120;
   syncResponse();
   $("answer").scrollTop = $("answer").scrollHeight;
 }
@@ -104,6 +136,7 @@ input.oninput = () => {
 function said(text) {
   $("said").textContent = text;
   $("said").hidden = !text;
+  $("said").classList.remove("open");
   if (text) preview("");
 }
 $("dismiss").onclick = () => {
@@ -558,6 +591,8 @@ sky.on("ui", async (name, data) => {
     case "busy":
       busy = data;
       refresh();
+      // While it is written the end is in view. Read it from the beginning.
+      if (!busy) $("answer").scrollTop = 0;
       break;
     case "reset":
       reset();

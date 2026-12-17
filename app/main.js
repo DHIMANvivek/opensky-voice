@@ -1240,7 +1240,12 @@ ipcMain.handle("useModel", (_, id, model) => {
   warm();
   return settings();
 });
-ipcMain.on("resize", (event, height, settings) => {
+// A link in an answer, clicked by the person.
+ipcMain.on("openLink", (event, url) => {
+  if (event.sender !== bar?.webContents || !/^https?:\/\//i.test(url)) return;
+  openProgram(new URL(url).href).catch((e) => status(e.message));
+});
+ipcMain.on("resize", (event, height, settings, wide) => {
   if (
     !bar ||
     bar.isDestroyed() ||
@@ -1253,7 +1258,7 @@ ipcMain.on("resize", (event, height, settings) => {
   if (settings) noAnswer();
   const bounds = bar.getBounds();
   const area = screen.getDisplayMatching(bounds).workArea;
-  const next = layout.place(area, bounds, height, settings);
+  const next = layout.place(area, bounds, height, settings ? "wide" : wide);
   if (Object.keys(next).some((key) => next[key] !== bounds[key])) {
     home?.quiet();
     bar.setBounds(next);

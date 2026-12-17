@@ -17,7 +17,10 @@ function run(file, args, stdin) {
             Error(
               error.code === "ENOENT"
                 ? "Install " + file + " to use this command."
-                : file + " failed. Check your desktop session and permissions.",
+                : file === "hyprctl"
+                  ? "Hyprland didn’t answer. Please ask again."
+                  : file +
+                    " failed. Check your desktop session and permissions.",
             ),
           );
         resolve(out);
@@ -115,7 +118,26 @@ function watchKeys(path, onKey, onTap) {
     socket.destroy();
   };
 }
-function linux(env = process.env, exec = run) {
+// Hyprland can be too busy to answer for a moment. That is no reason to end a
+// task, so ask again where asking twice does no harm: reading, pointing and
+// focusing. Anything else, such as closing a window, is never repeated.
+const repeatable = ([first, second = ""]) =>
+  first === "-j" ||
+  first === "eval" ||
+  /^hl\.dsp\.(?:focus\(\{ window|cursor\.move\()/.test(second);
+const patient =
+  (exec, rest = 200) =>
+  async (file, args, ...more) => {
+    for (let tries = 1; ; tries++)
+      try {
+        return await exec(file, args, ...more);
+      } catch (error) {
+        if (file !== "hyprctl" || tries === 4 || !repeatable(args)) throw error;
+        await new Promise((resolve) => setTimeout(resolve, rest * tries));
+      }
+  };
+function linux(env = process.env, execute = run) {
+  const exec = patient(execute);
   const hypr = Boolean(env.HYPRLAND_INSTANCE_SIGNATURE);
   function supported() {
     if (!hypr && env.WAYLAND_DISPLAY)
@@ -308,8 +330,11 @@ function linux(env = process.env, exec = run) {
           )
           .sort((a, b) => a.focusHistoryID - b.focusHistoryID);
         if (!next) continue;
-        await this.focusWindow(next.address);
-        return true;
+        // It may have closed by now. The request can go on without it.
+        return this.focusWindow(next.address).then(
+          () => true,
+          () => false,
+        );
       }
       return false;
     },
@@ -447,4 +472,4 @@ function linux(env = process.env, exec = run) {
     },
   };
 }
-module.exports = { linux, chord, watchKeys };
+module.exports = { linux, chord, watchKeys, patient };

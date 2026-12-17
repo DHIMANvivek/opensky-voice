@@ -168,3 +168,18 @@ test("a broken saved place is ignored", () => {
     assert.equal(barPlace(bad), null);
   assert.deepEqual(barPlace({ x: 0.5, y: 0, z: 1 }), { x: 0.5, y: 0 });
 });
+test("resting and open bars share their right edge, also on a scaled display", () => {
+  const monitor = { x: 3456, y: 0, width: 1536, height: 864 };
+  const open = { x: 3888, y: 711, width: 576, height: 100 };
+  const place = placeOf(open, monitor, 1.6);
+  const rest = { ...open, width: 160, height: 96 };
+  const at = spot(place, monitor, rest, 1.6);
+  assert(Math.abs(at.x + 160 - (open.x + 576)) <= 1);
+  const back = spot(
+    placeOf({ ...rest, ...at }, monitor, 1.6),
+    monitor,
+    open,
+    1.6,
+  );
+  assert(Math.abs(back.x - open.x) <= 1);
+});

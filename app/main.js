@@ -1245,7 +1245,7 @@ ipcMain.on("openLink", (event, url) => {
   if (event.sender !== bar?.webContents || !/^https?:\/\//i.test(url)) return;
   openProgram(new URL(url).href).catch((e) => status(e.message));
 });
-ipcMain.on("resize", (event, height, settings, wide) => {
+ipcMain.on("resize", (event, height, settings, size) => {
   if (
     !bar ||
     bar.isDestroyed() ||
@@ -1258,7 +1258,7 @@ ipcMain.on("resize", (event, height, settings, wide) => {
   if (settings) noAnswer();
   const bounds = bar.getBounds();
   const area = screen.getDisplayMatching(bounds).workArea;
-  const next = layout.place(area, bounds, height, settings ? "wide" : wide);
+  const next = layout.place(area, bounds, height, settings ? "wide" : size);
   if (Object.keys(next).some((key) => next[key] !== bounds[key])) {
     home?.quiet();
     bar.setBounds(next);
@@ -1673,6 +1673,7 @@ else
     position(compact.height);
     if (driver.hypr) {
       home = new BarHome({
+        width: () => bar.getBounds().width,
         driver,
         title: "Aviator",
         place: config.barPlace,

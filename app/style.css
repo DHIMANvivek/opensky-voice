@@ -754,3 +754,22 @@ select {
 #command + .picker {
   margin: 0 10px 10px;
 }
+
+main.small {
+  border-radius: 19px;
+}
+main.small #command {
+  padding: 4px 4px 4px 9px;
+  justify-content: space-between;
+}
+/* Still there for the keyboard: the first letter opens the bar. */
+main.small #entry {
+  position: absolute;
+  width: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+main.small #gear {
+  display: none;
+}

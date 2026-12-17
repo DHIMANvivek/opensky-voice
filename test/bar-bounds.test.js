@@ -47,3 +47,18 @@ test("a position rounded by display scaling is not a drag", () => {
   const rounded = { ...answer, x: answer.x + 1, y: answer.y - 1 };
   assert.deepEqual(bar.place(area, rounded, compact.height), dragged);
 });
+
+test("at rest only the right end is left, and opening puts it back", () => {
+  const bar = new BarBounds();
+  const open = bar.place(area, null, 0);
+  const rest = bar.place(area, open, 40, "small");
+  assert.deepEqual(rest, { x: -640, y: 42, width: 100, height: 48 });
+  assert.equal(rest.x + rest.width, open.x + open.width);
+  assert.deepEqual(bar.place(area, rest, 62), open);
+  const dragged = { ...rest, x: -1440, y: 500 };
+  assert.equal(bar.place(area, dragged, 62).x, -1440);
+  assert.deepEqual(
+    bar.place(area, { ...dragged, ...compact }, 40, "small"),
+    dragged,
+  );
+});

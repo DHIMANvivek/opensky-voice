@@ -182,7 +182,7 @@ test("Hyprland moves only Opensky's own window, with checked values", async () =
     ],
     [
       "eval",
-      'hl.window_rule({ name = "opensky-place", match = { title = "^Opensky$" }, no_initial_focus = true, no_follow_mouse = true, move = { "max(0,min(monitor_w-window_w,monitor_w*0.25-window_w*0.5))", "max(0,min(monitor_h-window_h,monitor_h*0.9))" } })',
+      'hl.window_rule({ name = "opensky-place", match = { title = "^Opensky$" }, no_initial_focus = true, no_follow_mouse = true, move = { "max(0,min(monitor_w-window_w,monitor_w*0.25-min(window_w*0.5,window_w-180)))", "max(0,min(monitor_h-window_h,monitor_h*0.9))" } })',
     ],
   ]);
   calls.length = 0;

@@ -44,10 +44,95 @@ function resizeBar() {
     "resize",
     height,
     open,
-    $("response").hidden ? "" : large ? "large" : wide ? "wide" : "",
+    panel.classList.contains("small")
+      ? "small"
+      : $("response").hidden
+        ? ""
+        : large
+          ? "large"
+          : wide
+            ? "wide"
+            : "",
   );
 }
 new ResizeObserver(resizeBar).observe(panel);
+// At rest only the logo and the microphone are shown. Typing, speaking, an
+// answer or a click on the logo opens the rest.
+let awake = false,
+  resting,
+  hovering = false;
+function syncSize() {
+  const small =
+    !!prefs?.onboarded &&
+    !awake &&
+    !busy &&
+    !voice &&
+    !input.value &&
+    $("response").hidden &&
+    $("said").hidden &&
+    $("settings").hidden &&
+    !document.querySelector(".picker");
+  if (panel.classList.toggle("small", small) !== wasSmall) {
+    wasSmall = small;
+    resizeBar();
+  }
+}
+let wasSmall = false;
+function rest(ms) {
+  clearTimeout(resting);
+  resting = setTimeout(() => {
+    if (hovering && document.hasFocus()) return rest(ms);
+    awake = false;
+    syncSize();
+  }, ms);
+}
+function wake() {
+  awake = true;
+  syncSize();
+  input.focus();
+  // Hyprland doesn't always say that the keyboard went elsewhere.
+  rest(15000);
+}
+window.addEventListener("blur", () => rest(500));
+window.addEventListener("keydown", () => awake && rest(15000));
+panel.addEventListener("pointerenter", () => (hovering = true));
+panel.addEventListener("pointerleave", () => (hovering = false));
+// Anything may have changed what there is to show.
+new MutationObserver(syncSize).observe(panel, {
+  attributes: true,
+  attributeFilter: ["hidden"],
+  childList: true,
+  subtree: true,
+});
+// A press that doesn't move the bar is a click.
+{
+  let from = null;
+  $("command").addEventListener("pointerdown", (e) => {
+    from = e.target.closest("button, input, [role=button]") ? null : e;
+  });
+  $("command").addEventListener("pointermove", (e) => {
+    if (
+      from &&
+      (Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 3 ||
+        Math.hypot(e.screenX - from.screenX, e.screenY - from.screenY) > 3)
+    )
+      from = null;
+  });
+  $("command").addEventListener("pointerup", () => {
+    if (from) wake();
+    from = null;
+  });
+}
+// A short notice has been read by now. Longer answers stay until dismissed.
+let fading;
+function fade() {
+  clearTimeout(fading);
+  if (busy || voice || !answered || answered.length > 120) return;
+  fading = setTimeout(() => {
+    if (busy || voice || hovering || awake) return fade();
+    $("dismiss").click();
+  }, 30000);
+}
 
 // The live state already has a dedicated line. Avoid opening an answer
 // panel for a second copy of "Listening" on every quiet turn.
@@ -83,6 +168,7 @@ function refresh() {
       : "";
   $("identity").classList.toggle("listening", voice);
   syncResponse();
+  syncSize();
 }
 let answered = "",
   wide = false;
@@ -121,6 +207,7 @@ function status(message) {
   wide = showAnswer($("answer"), answered, (url) => sky.send("openLink", url));
   $("answerTools").hidden = answered.length < 120;
   syncResponse();
+  fade();
   $("answer").scrollTop = $("answer").scrollHeight;
 }
 function fail(e) {
@@ -566,7 +653,7 @@ sky.on("ui", async (name, data) => {
       displayModel(data.provider, data.model);
       break;
     case "focus":
-      input.focus();
+      wake();
       break;
     case "status":
       status(data);
@@ -593,6 +680,7 @@ sky.on("ui", async (name, data) => {
       refresh();
       // While it is written the end is in view. Read it from the beginning.
       if (!busy) $("answer").scrollTop = 0;
+      fade();
       break;
     case "reset":
       reset();

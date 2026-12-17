@@ -1,3 +1,5 @@
+> **Aviator** is a personal edition of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT), with hold-to-talk for Hyprland, its own logo and a green theme. The command is still `opensky`.
+
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/banner.png" width="100%" alt="Opensky — Your desktop, by voice or text."></a>
 </p>

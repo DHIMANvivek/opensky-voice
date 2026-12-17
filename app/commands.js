@@ -45,7 +45,7 @@ const chordPattern =
 const chordOnly = new RegExp("^" + chordPattern + "$", "i");
 
 const polite =
-  /^(?:(?:hey|ok(?:ay)?|now|just|please|can you|could you|would you|i want(?: you)? to|open ?sky),? )+/i;
+  /^(?:(?:hey|ok(?:ay)?|now|just|please|can you|could you|would you|i want(?: you)? to|open ?sky|aviator),? )+/i;
 function spoken(input) {
   return input
     .trim()

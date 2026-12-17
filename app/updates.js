@@ -142,7 +142,7 @@ class Updates {
   async confirm(message, detail, action) {
     const result = await this.dialog.showMessageBox({
       type: "info",
-      title: "Opensky updates",
+      title: "Aviator updates",
       message,
       detail,
       buttons: action ? [action, "Later"] : ["OK"],
@@ -160,7 +160,7 @@ class Updates {
       if (!update) {
         if (manual)
           await this.confirm(
-            "Opensky is up to date",
+            "Aviator is up to date",
             "You’re running " +
               this.current +
               ". No newer compatible download is available.",
@@ -175,7 +175,7 @@ class Updates {
         )
           return;
         const notice = new this.Notification({
-          title: "Opensky " + update.version + " is available",
+          title: "Aviator " + update.version + " is available",
           body: "Review the update or install it later from the tray.",
         });
         notice.on("click", () => this.check());
@@ -189,7 +189,7 @@ class Updates {
           update.automatic &&
           (this.platform !== "linux" || !!process.env.APPIMAGE);
         const accept = await this.confirm(
-          "Opensky " + update.version + " is available",
+          "Aviator " + update.version + " is available",
           "Current version " +
             this.current +
             ". " +
@@ -213,7 +213,7 @@ class Updates {
         );
       if (
         await this.confirm(
-          "Opensky " + update.version + " is ready",
+          "Aviator " + update.version + " is ready",
           "Restart to install the update. Your preferences will be preserved.",
           "Restart and install",
         )
@@ -274,7 +274,7 @@ class Updates {
     const check = await engine.checkForUpdates();
     if (!check?.isUpdateAvailable) throw Error("Update unavailable");
     verifyManifest(check.updateInfo, update);
-    this.progress("Downloading Opensky " + update.version + "…");
+    this.progress("Downloading Aviator " + update.version + "…");
     await engine.downloadUpdate();
     this.progress("");
   }

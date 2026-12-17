@@ -55,7 +55,7 @@ function permissions(
       : missing.length
         ? "Install " + missing.join(", ") + " and recheck."
         : hypr
-          ? "Hyprland tools found. Opensky works on the display you’re using."
+          ? "Hyprland tools found. Aviator works on the display you’re using."
           : "X11 input via xdotool.",
     screenDetail:
       hypr && !has("grim") ? "Install grim to capture your display." : null,
@@ -72,7 +72,7 @@ async function requestMicrophone(system, openSettings) {
     return;
   if (status === "denied" && openSettings) await openSettings();
   throw Error(
-    "Turn on Opensky in System Settings → Privacy & Security → Microphone. Then quit and reopen Opensky.",
+    "Turn on Aviator in System Settings → Privacy & Security → Microphone. Then quit and reopen Aviator.",
   );
 }
 module.exports = { permissions, requestMicrophone };

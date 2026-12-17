@@ -174,8 +174,15 @@ const silent = (segments) =>
 async function transcribe(...args) {
   return (await recognize(...args)).text;
 }
+// How well the words fit the sound: 0 is certain, below -0.3 is mostly a guess.
+const certainty = (segments) =>
+  segments?.length
+    ? segments.reduce((sum, s) => sum + (s.avg_logprob ?? 0), 0) /
+      segments.length
+    : 0;
 // The words, and at how many seconds into the recording they begin and end.
-async function recognize(wav, request, signal, language, home) {
+// `context` is what the words are probably about. It only goes to the local server.
+async function recognize(wav, request, signal, language, home, context) {
   const token = whisperLanguage(language);
   if (!token)
     throw Error(
@@ -191,7 +198,9 @@ async function recognize(wav, request, signal, language, home) {
   form.append("temperature", "0");
   form.append("language", token);
   form.append("translate", "false");
-  const hint = vocabulary[token];
+  const hint =
+    [vocabulary[token], token === "en" && context].filter(Boolean).join(" ") ||
+    undefined;
   if (hint) form.append("prompt", hint);
   const res = await request(endpoint("whisper") + "/inference", {
     method: "POST",
@@ -210,7 +219,7 @@ async function recognize(wav, request, signal, language, home) {
   const { text } = reply;
   if (typeof text !== "string") throw Error("Missing local transcript.");
   if (token === "auto" && misheard(reply, home))
-    return recognize(wav, request, signal, home);
+    return recognize(wav, request, signal, home, undefined, context);
   const nothing = { text: "", start: Infinity };
   if (silent(reply.segments)) return nothing;
   const trimmed = text
@@ -219,6 +228,8 @@ async function recognize(wav, request, signal, language, home) {
     .replace(/[.!?。]+$/u, "")
     .trim();
   if (hint && hint.replace(/[.。]+$/u, "") === trimmed) return nothing;
+  // Two or more of the example sentences in a row are the hint, not speech.
+  if (/[.?!] /.test(trimmed) && hint?.includes(trimmed)) return nothing;
   return /^(?:\[.*\]|\(.*\)|♪.*|you|thank you|thanks for watching)$/i.test(
     trimmed,
   )
@@ -227,6 +238,8 @@ async function recognize(wav, request, signal, language, home) {
         text: trimmed,
         start: reply.segments?.[0]?.start ?? 0,
         end: reply.segments?.at(-1)?.end ?? Infinity,
+        // Only measured for English.
+        sure: token === "en" ? certainty(reply.segments) : 0,
       };
 }
 module.exports = {

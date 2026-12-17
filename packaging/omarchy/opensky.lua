@@ -5,14 +5,14 @@ o.bind("SUPER + ALT + ESCAPE", "Stop Opensky", "opensky --stop")
 
 hl.window_rule({
     name = "opensky-bar",
-    match = { title = "^Opensky$" },
+    match = { title = "^Aviator$" },
     float = true,
     pin = true,
     move = { "monitor_w * 0.5 - window_w * 0.5", 40 },
 })
 hl.window_rule({
     name = "opensky-annotations",
-    match = { title = "^Opensky Overlay$" },
+    match = { title = "^Aviator Overlay$" },
     float = true,
     no_focus = true,
     no_initial_focus = true,

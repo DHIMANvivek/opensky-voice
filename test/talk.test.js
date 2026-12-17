@@ -15,6 +15,7 @@ function setup(options = {}) {
     recognize: async () => ({ text: "open my notes", start: 0 }),
     hold: 20,
     every: 1000,
+    tail: [0, 0],
     ...options,
   });
   const speak = (n, size = 20) => {
@@ -200,4 +201,99 @@ test("holding the key during an answer sends it on release", async () => {
   talk.up();
   await talk.finished();
   assert.equal(events.at(-1), "submit cats");
+});
+
+test("the first words count from the moment the key goes down", async () => {
+  const heard = [];
+  const { talk, events, speak } = setup({
+    early: () => heard.push("early"),
+    late: () => heard.push("late"),
+    recognize: async (audio) => {
+      heard.push(Math.round((audio.length * 3) / 4 / 640));
+      return { text: "open my notes", start: 0 };
+    },
+  });
+  talk.down();
+  speak(10);
+  await wait(40);
+  speak(30);
+  talk.up();
+  await talk.finished();
+  assert.deepEqual(heard, ["early", 40]);
+  assert.equal(events.at(-1), "submit open my notes");
+  // A tap closes the microphone again.
+  talk.down();
+  speak(10);
+  talk.up();
+  assert.deepEqual(heard, ["early", 40, "early", "late"]);
+});
+test("a word still being said when the key comes up is recorded to its end", async () => {
+  const { talk, events, speak } = setup({ tail: [60, 600] });
+  talk.down();
+  await wait(40);
+  speak(20, 0);
+  speak(30);
+  talk.up();
+  await wait(120);
+  assert.deepEqual(events, ["start"], "still speaking");
+  speak(20);
+  await wait(60);
+  assert.deepEqual(events, ["start"]);
+  speak(20, 0);
+  await wait(80);
+  assert.deepEqual(events, ["start", "end"]);
+  // Noise that never stops can't hold it open forever.
+  await talk.finished();
+  events.length = 0;
+  talk.down();
+  await wait(40);
+  speak(20, 0);
+  speak(40);
+  talk.up();
+  await wait(760);
+  assert.equal(events[1], "end");
+  talk.cancel();
+});
+
+test("an unsure sentence is asked about, and noise is not carried out", async () => {
+  for (const [text, sure, expected] of [
+    ["open my chrome", -0.1, "submit open my chrome"],
+    ["open my chrome", -0.45, "doubt open my chrome"],
+    ["open whatsapp", -0.61, "nothing true"],
+    ["stop", -0.45, "submit stop"],
+  ]) {
+    const { talk, events, speak } = setup({
+      recognize: async () => ({ text, start: 0, sure }),
+      nothing: (seconds, unclear) => events.push("nothing " + unclear),
+      doubt: (maybe) => events.push("doubt " + maybe),
+    });
+    talk.down();
+    await wait(40);
+    speak(50);
+    talk.up();
+    await talk.finished();
+    assert.deepEqual(events, ["start", "end", expected]);
+  }
+});
+test("when the two microphones disagree, the surer one is believed", async () => {
+  const read = [];
+  const { talk, events } = setup({
+    recognize: async (audio) => {
+      read.push(audio.length);
+      return read.length === 1
+        ? { text: "open webcom", start: 0, sure: -0.25 }
+        : { text: "open my chrome", start: 0, sure: -0.05 };
+    },
+  });
+  const block = (i) => Buffer.alloc(640, 5 + ((i * 7) % 23));
+  talk.down();
+  for (let i = 0; i < 100; i++) {
+    talk.cover(block(i));
+    if (i >= 50) talk.audio(block(i));
+  }
+  await wait(40);
+  talk.up();
+  await talk.finished();
+  assert.equal(read.length, 2);
+  assert.deepEqual(events, ["start", "end", "submit open my chrome"]);
 });

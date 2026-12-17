@@ -32,7 +32,7 @@ ipcRenderer.once("proposal", async (_, data) => {
         context.strokeStyle = "white";
         context.stroke();
         context.lineWidth = 3;
-        context.strokeStyle = "#145aff";
+        context.strokeStyle = "#13985c";
         context.stroke();
         image.src = canvas.toDataURL();
         await image.decode();

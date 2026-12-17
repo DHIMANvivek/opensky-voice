@@ -263,7 +263,7 @@ const updates = new Updates({
   busy: () => busy || voice,
   beforeRestart: () => stop(),
   progress: (text) => {
-    tray?.setToolTip(text || (voice ? listeningTip() : "Opensky"));
+    tray?.setToolTip(text || (voice ? listeningTip() : "Aviator"));
     ui("updateProgress", text);
   },
 });
@@ -459,7 +459,7 @@ function stop(message = "") {
   view = undefined;
   voice = busy = false;
   visibility?.restore();
-  tray?.setToolTip("Opensky");
+  tray?.setToolTip("Aviator");
   globalShortcut.unregister("Escape");
   ui("reset");
   status(message);
@@ -467,8 +467,8 @@ function stop(message = "") {
 }
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
-    ? tr("Opensky · Sharing screen and microphone")
-    : tr("Opensky · Listening");
+    ? tr("Aviator · Sharing screen and microphone")
+    : tr("Aviator · Listening");
 }
 function finish(message) {
   request = null;
@@ -477,7 +477,7 @@ function finish(message) {
     message = tr("No visible change. Check the result before continuing.");
   guard.reset();
   visibility?.restore();
-  tray?.setToolTip(voice ? listeningTip() : "Opensky");
+  tray?.setToolTip(voice ? listeningTip() : "Aviator");
   disarm();
   busy = false;
   if (driver.hypr) holdPointer(300);
@@ -807,7 +807,7 @@ async function execute(steps, localOnly) {
       if (token !== epoch) return;
       const file = path.join(
         app.getPath("videos"),
-        "Opensky-" + Date.now() + ".webm",
+        "Aviator-" + Date.now() + ".webm",
       );
       await fs.promises.writeFile(file, Buffer.from(data));
       result = "Saved " + (localOnly ? file : path.basename(file));
@@ -1077,7 +1077,7 @@ function connect() {
   let settled;
   function prepare() {
     if (visibility.park()) {
-      tray.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
+      tray.setToolTip(voice ? listeningTip() : tr("Aviator · Working"));
       settled = delay(55);
     }
   }
@@ -1291,19 +1291,49 @@ function warm() {
 }
 // Someone who asked by voice can answer by voice, without the key.
 let byVoice = false,
-  question = "";
+  question = "",
+  doubted = "";
 const asks = (message) =>
   /\?["”’')*\s]*$|\?\s/.test(message.trim().split("\n").at(-1));
-function replied(message) {
+function replied(message, checking) {
   finish(message);
   if (!driver.hypr || !byVoice || voice || showingSettings || reviewing())
     return;
   if (!asks(message) || bar.isDestroyed() || !bar.isVisible()) return;
   question = message;
-  talk.answer();
+  setContext(message);
+  talk.answer(checking);
+}
+// Names are the hardest words to hear. The window in front and the question
+// being answered often hold them. This never leaves the computer.
+const examples =
+  "Open WhatsApp. Open the terminal. Take a screenshot. Turn up the volume. Scroll down.";
+let context = examples;
+function setContext(asked = "") {
+  const words = (text) =>
+    text
+      .replace(/[^\p{L}\p{N} .,:'&+-]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 90);
+  context = [examples, words(asked)].filter(Boolean).join(" ");
+  if (!driver.hypr) return;
+  driver
+    .layout()
+    .then(({ active }) => {
+      const title = active?.pid !== process.pid && !mail.isMail(active);
+      const name = title && words(active?.title || "");
+      if (name) context = `On screen: ${name}. ${context}`;
+    })
+    .catch(() => {});
 }
 // Hold Alt, or the microphone button, and speak. Letting go sends it.
 const talk = new Talk({
+  early() {
+    ui("ear", true);
+    setContext();
+  },
+  late: () => ui("ear", false),
   start(answering) {
     // Speaking again takes over from whatever is still running.
     if (busy) {
@@ -1328,18 +1358,41 @@ const talk = new Talk({
       signal,
       languageCode(config.language),
       app.getLocale().split("-")[0],
+      context,
     );
   },
-  nothing(seconds) {
+  nothing(seconds, unclear) {
     ui("partial", "");
+    if (unclear)
+      return finish("I didn’t catch that. Hold Alt and say it again.");
     finish(seconds < 1.5 ? "" : "I didn’t hear anything. Hold Alt and speak.");
   },
   quiet() {
     ui("reset");
     finish(question);
   },
+  // Half understood. Asking is quicker than saying it again, and safer than
+  // doing it.
+  doubt(text) {
+    ui("partial", "");
+    byVoice = true;
+    if (doubted) {
+      doubted = "";
+      return finish("I didn’t catch that. Hold Alt and say it again.");
+    }
+    doubted = text;
+    replied(`Did you say “${text}”?`, true);
+  },
   async submit(text) {
     byVoice = true;
+    const asked = doubted;
+    doubted = "";
+    if (asked) {
+      if (/^(?:yes|yeah|yep|yup|correct|right)\b.{0,12}$/i.test(text))
+        text = asked;
+      else if (/^(?:no|nope)$/i.test(text)) return replied("What did you say?");
+      else text = text.replace(/^(?:no|nope)\b[,. ]+/i, "");
+    }
     ui("said", text);
     if (/^(?:stop|cancel|never ?mind|nothing)$/i.test(text))
       return finish("Stopped");
@@ -1365,7 +1418,7 @@ function talkKey(down) {
 }
 ipcMain.on("talk", (_, down) => talkKey(down === true));
 ipcMain.on("talkDone", () => {
-  if (!talk.now?.ending) return;
+  if (!talk.now?.ended) return;
   busy = true;
   ui("busy", true);
   watchEscape();
@@ -1382,6 +1435,7 @@ function noAnswer() {
 ipcMain.on("command", (_, input) => {
   noAnswer();
   byVoice = false;
+  doubted = "";
   return runCommand(input);
 });
 async function runCommand(input) {
@@ -1523,7 +1577,7 @@ else
     if (driver.hypr) {
       home = new BarHome({
         driver,
-        title: "Opensky",
+        title: "Aviator",
         place: config.barPlace,
         save: (barPlace) => {
           const next = { ...config, barPlace };
@@ -1561,14 +1615,14 @@ else
         .createFromPath(path.join(__dirname, "../assets/tray.png"))
         .resize({ width: 18, height: 18 }),
     );
-    tray.setToolTip("Opensky");
+    tray.setToolTip("Aviator");
     tray.setContextMenu(
       Menu.buildFromTemplate([
-        { label: tr("Show Opensky"), click: show },
+        { label: tr("Show Aviator"), click: show },
         { label: tr("Stop"), click: () => stop() },
         { label: tr("Check for Updates…"), click: () => updates.check() },
         { type: "separator" },
-        { label: tr("Quit Opensky"), click: () => app.quit() },
+        { label: tr("Quit Aviator"), click: () => app.quit() },
       ]),
     );
     tray.on("click", show);

@@ -10,6 +10,7 @@ test("allow only named folders and apps, including polite spoken requests", () =
   for (const [input, name] of [
     ["Hey Opensky, can you open Chrome?", "chrome"],
     ["Hey, Open Sky, can you open Chrome?", "chrome"],
+    ["Hey Aviator, open Chrome.", "chrome"],
     ["Opensky, please open my Downloads folder.", "downloads"],
     ["Open the desktop", "desktop"],
     ["Open my documents", "documents"],

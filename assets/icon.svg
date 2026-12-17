@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs><linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#66d7ff"/><stop offset=".55" stop-color="#268bff"/><stop offset="1" stop-color="#3844df"/></linearGradient></defs>
-<rect width="128" height="128" rx="32" fill="url(#sky)"/>
-<path fill="#fff" d="M18 87 65 29q4-5 7 1l37 57-38-24z"/>
-<path fill="#b8ebff" d="m38 95 33-24 23 17-24-6z"/>
+<defs>
+<linearGradient id="night" x2=".6" y2="1"><stop stop-color="#14573c"/><stop offset="1" stop-color="#04170f"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe9ad"/><stop offset="1" stop-color="#eeb13f"/></linearGradient>
+<linearGradient id="lens" x2=".35" y2="1"><stop stop-color="#8dffc4"/><stop offset=".5" stop-color="#1fc47d"/><stop offset="1" stop-color="#067047"/></linearGradient>
+</defs>
+<rect width="128" height="128" rx="32" fill="url(#night)"/>
+<g transform="translate(64 68) scale(1.09) translate(-64 -64)">
+<g fill="url(#lens)" stroke="url(#gold)" stroke-width="6.5" stroke-linejoin="round">
+<path d="M13 48q0-8 8-8h28q9 0 9 8c0 22-9 40-25 40-13 0-20-18-20-40z"/>
+<path d="M115 48q0-8-8-8H79q-9 0-9 8c0 22 9 40 25 40 13 0 20-18 20-40z"/>
+</g>
+<path fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" d="M43 39Q64 30 85 39M57 52q7-5 14 0"/>
+<path fill="#fff" d="m21 67 28-19-10 29-5-10z"/>
+<path fill="#fff" opacity=".5" d="m81 49h11L81 68l-3-9z"/>
+</g>
 </svg>

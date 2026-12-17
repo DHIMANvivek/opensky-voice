@@ -58,7 +58,7 @@ class BarHome {
         this.window(),
         this.driver.cursor(),
       ]);
-      if (!win) throw Error("Opensky's window wasn't found.");
+      if (!win) throw Error("Aviator's window wasn't found.");
       Object.assign(drag, {
         win,
         first: { ...win },

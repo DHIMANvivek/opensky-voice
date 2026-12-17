@@ -13,7 +13,7 @@ sky.on("mark", (s) => {
     line.setAttribute("width", "100%");
     line.setAttribute("height", "100%");
     line.innerHTML =
-      '<line x2="100%" y2="100%" stroke="#267bff" stroke-width="5"/>';
+      '<line x2="100%" y2="100%" stroke="#14a262" stroke-width="5"/>';
     el.append(line);
   }
   document.body.append(el);

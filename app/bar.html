@@ -6,7 +6,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"
     />
-    <title>Opensky</title>
+    <title>Aviator</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -15,14 +15,14 @@
         <img
           src="../assets/icon.svg"
           width="26"
-          alt="Opensky"
-          title="Drag to move Opensky"
+          alt="Aviator"
+          title="Drag to move Aviator"
         />
         <div id="entry">
           <input
             id="prompt"
             dir="auto"
-            placeholder="Ask Opensky…"
+            placeholder="Ask Aviator…"
             autocomplete="off"
             aria-label="Command"
           />
@@ -68,7 +68,7 @@
         <header>
           <img src="../assets/icon.svg" width="36" alt="" />
           <div>
-            <strong id="title">Welcome to Opensky</strong
+            <strong id="title">Welcome to Aviator</strong
             ><small id="subtitle">Set up your desktop assistant</small>
           </div>
           <button type="button" id="back" aria-label="Close settings">×</button>
@@ -255,7 +255,7 @@
         </section>
         <section id="optionsPage" hidden>
           <div class="row">
-            <label>Show Opensky</label><kbd id="shortcut"></kbd>
+            <label>Show Aviator</label><kbd id="shortcut"></kbd>
           </div>
           <label class="row" for="pointerMode">
             Pointer tolerance
@@ -267,12 +267,12 @@
             </select>
           </label>
           <p id="pointerHint">
-            With Ignore my mouse, only Esc or Stop interrupts Opensky. Otherwise
+            With Ignore my mouse, only Esc or Stop interrupts Aviator. Otherwise
             larger movements pause it. Choose Controller for stick drift.
           </p>
           <div class="permission">
             <div>
-              <strong id="appVersion">Opensky</strong>
+              <strong id="appVersion">Aviator</strong>
               <p id="updateStatus" aria-live="polite">Updates from GitHub</p>
             </div>
             <button type="button" id="checkUpdates">Check for Updates</button>
@@ -290,7 +290,7 @@
                 aria-describedby="controlHint"
             /></label>
             <p id="controlHint">
-              Opensky checks targets locally. This also sends active window
+              Aviator checks targets locally. This also sends active window
               labels and positions with screen requests. Labels may include
               private text you can’t see.
             </p>
@@ -300,7 +300,7 @@
             id="preferences"
             dir="auto"
             maxlength="3000"
-            placeholder="How should Opensky work with you?"
+            placeholder="How should Aviator work with you?"
             rows="3"
           ></textarea>
           <label class="row"
@@ -317,7 +317,7 @@
             >Slower mouse movement <input type="checkbox" id="slow"
           /></label>
           <p>
-            While working, Opensky moves to the tray. Use the shortcut to bring
+            While working, Aviator moves to the tray. Use the shortcut to bring
             it back, or choose Stop from the tray.
           </p>
           <details>

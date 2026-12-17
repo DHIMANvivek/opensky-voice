@@ -12,7 +12,7 @@
   bottom: 0;
   width: 18px;
   height: 33px;
-  background: #1765e8;
+  background: #118d55;
   clip-path: polygon(0 70%, 40% 70%, 40% 0, 60% 0, 60% 70%, 100% 70%, 50% 100%);
 }
 .label.below::before {
@@ -30,8 +30,8 @@
   color: white;
   border-radius: 14px;
   padding: 8px 14px;
-  box-shadow: 0 3px 16px #182b5650;
-  background: #1765e8;
+  box-shadow: 0 3px 16px #204e3950;
+  background: #118d55;
   width: max-content;
   max-width: 36vw;
   max-height: calc(100vh - 16px);

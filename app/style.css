@@ -3,11 +3,11 @@
 }
 :root {
   color-scheme: light dark;
-  --ink: light-dark(#162339, #f1f5ff);
-  --muted: light-dark(#647186, #acb8cd);
-  --line: light-dark(#182c4919, #ffffff21);
-  --surface: light-dark(#fafcfffa, #171c27fa);
-  --blue: light-dark(#155ee9, #89b6ff);
+  --ink: light-dark(#1a3529, #f3fdf9);
+  --muted: light-dark(#688276, #b0c9be);
+  --line: light-dark(#1e433219, #ffffff21);
+  --surface: light-dark(#fbfefdfa, #192520fa);
+  --blue: light-dark(#118c55, #98f0c8);
 }
 body {
   margin: 0;
@@ -29,8 +29,8 @@ main {
   border-radius: 26px;
   border: 1px solid var(--line);
   box-shadow:
-    0 5px 15px #111f392a,
-    0 1px 3px #142f451c;
+    0 5px 15px #1634272a,
+    0 1px 3px #1a3f2e1c;
   overflow: hidden;
 }
 #command,
@@ -46,8 +46,8 @@ main:has(#settings[hidden]) {
   margin: 6px 8px 10px;
   border-radius: 19px;
   box-shadow:
-    0 2px 8px #111f3924,
-    0 1px 2px #142f451c;
+    0 2px 8px #16342724,
+    0 1px 2px #1a3f2e1c;
 }
 #command {
   padding: 5px 6px 5px 10px;
@@ -137,11 +137,11 @@ svg {
 }
 #command #go,
 .primary {
-  background: linear-gradient(145deg, #308cff, #2052e5);
+  background: linear-gradient(145deg, #15a765, #129057);
   color: white;
   box-shadow:
     inset 0 1px 2px #ffffff36,
-    0 2px 4px #144abe24;
+    0 2px 4px #0e744624;
 }
 #command #go {
   width: 34px;
@@ -276,7 +276,7 @@ textarea {
 #slow {
   width: 17px;
   height: 17px;
-  accent-color: #2369f2;
+  accent-color: #13995d;
 }
 #permissions button {
   color: var(--blue);
@@ -383,7 +383,7 @@ nav button {
 nav [aria-pressed="true"] {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 1px 4px #121b351a;
+  box-shadow: 0 1px 4px #1631251a;
 }
 #modelList,
 #guideProvider,
@@ -494,7 +494,7 @@ button:disabled {
 #autoListen {
   width: 17px;
   height: 17px;
-  accent-color: #2369f2;
+  accent-color: #13995d;
 }
 footer {
   padding-top: 12px;
@@ -550,7 +550,7 @@ footer button {
 #guideChoices button:hover,
 #guideChoices button:focus-visible {
   border-color: var(--blue);
-  background: light-dark(#eff5ff, #202c42);
+  background: light-dark(#f1fdf8, #243e32);
 }
 #guideChoices span {
   display: block;
@@ -560,7 +560,7 @@ footer button {
   margin-top: 4px;
 }
 #guideSummary {
-  background: light-dark(#eaf3ff, #1d2b45);
+  background: light-dark(#edfcf5, #224032);
   padding: 12px 14px;
   margin: 12px 0;
   border-radius: 12px;

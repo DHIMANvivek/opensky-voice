@@ -119,7 +119,7 @@ function approve({ step, item, frame, signal, area }, tr) {
       height: 284,
       x: Math.round(x + width / 2 - 199),
       y: Math.round(y + height / 2 - 142),
-      backgroundColor: "#151b28",
+      backgroundColor: "#17261f",
       webPreferences: {
         sandbox: true,
         contextIsolation: true,

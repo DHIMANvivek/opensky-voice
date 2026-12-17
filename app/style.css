@@ -773,3 +773,8 @@ main.small #entry {
 main.small #gear {
   display: none;
 }
+/* Folded during a request: Stop takes the place of the microphone. */
+main.small > :not(#command),
+main.small #stop:not([hidden]) ~ #go {
+  display: none;
+}

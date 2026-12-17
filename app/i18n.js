@@ -125,7 +125,8 @@ const korean = {
   "X11 input via xdotool.": "xdotool을 통해 X11 입력을 제어합니다.",
   "Install grim to capture your display.":
     "화면을 캡처하려면 grim을 설치하세요.",
-  "Drag to move Aviator": "드래그하여 Aviator 이동",
+  "Click to open or fold, drag to move":
+    "클릭하여 열거나 접고, 드래그하여 이동",
   "Ask Aviator…": "Aviator에 요청하세요…",
   Command: "명령",
   Settings: "설정",

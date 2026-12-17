@@ -59,19 +59,22 @@ new ResizeObserver(resizeBar).observe(panel);
 // At rest only the logo and the microphone are shown. Typing, speaking, an
 // answer or a click on the logo opens the rest.
 let awake = false,
+  folded = false,
   resting,
   hovering = false;
 function syncSize() {
   const small =
     !!prefs?.onboarded &&
-    !awake &&
-    !busy &&
     !voice &&
-    !input.value &&
-    $("response").hidden &&
-    $("said").hidden &&
     $("settings").hidden &&
-    !document.querySelector(".picker");
+    !document.querySelector(".picker") &&
+    // Folded with a click on the logo: whatever was there waits inside.
+    (folded ||
+      (!awake &&
+        !busy &&
+        !input.value &&
+        $("response").hidden &&
+        $("said").hidden));
   if (panel.classList.toggle("small", small) !== wasSmall) {
     wasSmall = small;
     resizeBar();
@@ -86,8 +89,15 @@ function rest(ms) {
     syncSize();
   }, ms);
 }
+function fold() {
+  folded = true;
+  awake = false;
+  closeList?.();
+  syncSize();
+}
 function wake() {
   awake = true;
+  folded = false;
   syncSize();
   input.focus();
   // Hyprland doesn't always say that the keyboard went elsewhere.
@@ -119,7 +129,8 @@ new MutationObserver(syncSize).observe(panel, {
       from = null;
   });
   $("command").addEventListener("pointerup", () => {
-    if (from) wake();
+    const logo = from?.target.closest("img");
+    if (from) logo && !panel.classList.contains("small") ? fold() : wake();
     from = null;
   });
 }
@@ -129,7 +140,7 @@ function fade() {
   clearTimeout(fading);
   if (busy || voice || !answered || answered.length > 120) return;
   fading = setTimeout(() => {
-    if (busy || voice || hovering || awake) return fade();
+    if (busy || voice || hovering || awake || folded) return fade();
     $("dismiss").click();
   }, 30000);
 }
@@ -216,6 +227,7 @@ function fail(e) {
   );
 }
 input.oninput = () => {
+  folded = false;
   refresh();
   if (input.value.length === 1 && $("settings").hidden) sky.send("warm");
 };
@@ -676,6 +688,8 @@ sky.on("ui", async (name, data) => {
       preview(data);
       break;
     case "busy":
+      // Something to read again, or a new request.
+      if (busy !== data) folded = false;
       busy = data;
       refresh();
       // While it is written the end is in view. Read it from the beginning.

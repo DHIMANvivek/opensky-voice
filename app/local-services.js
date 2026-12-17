@@ -182,10 +182,7 @@ async function transcribe(wav, request, signal, language, home) {
     new Blob([Buffer.from(wav.split(",")[1], "base64")], { type: "audio/wav" }),
     "command.wav",
   );
-  form.append(
-    "response_format",
-    token === "auto" && home ? "verbose_json" : "json",
-  );
+  form.append("response_format", home ? "verbose_json" : "json");
   form.append("temperature", "0");
   form.append("language", token);
   form.append("translate", "false");

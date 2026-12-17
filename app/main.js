@@ -1163,7 +1163,9 @@ ipcMain.on("audio", (_, bytes) => {
   if (talk.active) talk.audio(bytes);
   else if (voice && !reviewing()) live?.audio(bytes);
 });
-ipcMain.handle("microphones", () => (linux ? microphones(runFile) : []));
+ipcMain.handle("microphones", () =>
+  linux ? microphones(runFile) : { names: [], headset: null },
+);
 ipcMain.handle("voice", async (_, automatic = false) => {
   const requested = epoch;
   if (

@@ -17,16 +17,18 @@ function rank(sources) {
     .sort((a, b) => order(a) - order(b))
     .map((s) => s.description);
 }
+// The names in order, and the first one's name if it is a headset.
 async function microphones(exec) {
   try {
-    return rank(
-      JSON.parse(
-        (await exec("pactl", ["-f", "json", "list", "sources"])).stdout,
-      ),
-    );
+    const { stdout } = await exec("pactl", ["-f", "json", "list", "sources"]);
+    const sources = JSON.parse(stdout);
+    const names = rank(sources);
+    const first = sources.find((s) => s.description === names[0]);
+    const headset = first?.properties?.["device.bus"] === "bluetooth";
+    return { names, headset: headset ? names[0] : null };
   } catch {
     // Without PulseAudio tools, the system's default microphone is used.
-    return [];
+    return { names: [], headset: null };
   }
 }
 module.exports = { microphones, rank };

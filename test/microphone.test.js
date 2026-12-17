@@ -32,5 +32,10 @@ test("without PulseAudio tools the default microphone is used", async () => {
   const missing = async () => {
     throw Error("ENOENT");
   };
-  assert.deepEqual(await microphones(missing), []);
+  assert.deepEqual(await microphones(missing), { names: [], headset: null });
+  const found = async () => ({ stdout: JSON.stringify([builtIn, buds]) });
+  assert.deepEqual(await microphones(found), {
+    names: ["Buds", "Built-in"],
+    headset: "Buds",
+  });
 });

@@ -2,6 +2,9 @@
 // recording becomes one typed-style request when the key comes up.
 const { wave, level } = require("./speech");
 
+// Whisper invents phrases such as "Thank you" for a recording without speech.
+const spoken = (parts) => parts.filter((part) => level(part) > 150).length >= 5;
+
 class Talk {
   constructor({
     start,
@@ -63,7 +66,7 @@ class Talk {
     if (this.active) this.now.parts.push(Buffer.from(bytes));
   }
   preview(now) {
-    if (now.reading || now.parts.length < 20) return;
+    if (now.reading || now.parts.length < 20 || !spoken(now.parts)) return;
     const controller = (now.reading = new AbortController());
     this.transcribe(
       wave(Buffer.concat(now.parts), this.rate),
@@ -80,8 +83,7 @@ class Talk {
     if (!now?.ending) return;
     this.cancel();
     const seconds = now.parts.length / 50;
-    const loud = now.parts.filter((part) => level(part) > 150).length;
-    if (seconds < 0.3 || loud < 5) return this.nothing(seconds);
+    if (seconds < 0.3 || !spoken(now.parts)) return this.nothing(seconds);
     const controller = (this.request = new AbortController());
     try {
       const text = await this.transcribe(

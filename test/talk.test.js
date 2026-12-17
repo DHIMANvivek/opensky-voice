@@ -92,3 +92,15 @@ test("Hyprland's talk key is read, even split across packets", async (t) => {
   stop();
   server.close();
 });
+test("live words appear only after someone has spoken", async () => {
+  const { talk, events, speak } = setup({ every: 10 });
+  talk.down();
+  await wait(40);
+  speak(80, 0);
+  await wait(40);
+  assert.deepEqual(events, ["start"]);
+  speak(20);
+  await wait(40);
+  talk.cancel();
+  assert.ok(events.includes("partial open my notes"));
+});

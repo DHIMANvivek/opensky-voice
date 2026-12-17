@@ -1,5 +1,6 @@
 const { quickCommand } = require("./languages");
 const { shortcut } = require("./shortcuts");
+const { strokes } = require("./pointer");
 const { installed, findApp, ready } = require("./linux-apps");
 const {
   windowCommand,
@@ -182,7 +183,7 @@ const actions = [
   "wait",
   "confirm",
   "mail",
-  ...(hyprland ? ["window"] : []),
+  ...(hyprland ? ["window", "draw"] : []),
 ];
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
@@ -212,7 +213,11 @@ const tool = {
               description:
                 "Literal typing, for confirm and mail a short plain sentence saying what will happen, label, shortcut, https:// address to open, or app name: " +
                 allNames().join(", ") +
-                (hyprland ? ". For window: " + windowHelp : ""),
+                (hyprland
+                  ? ". For window: " +
+                    windowHelp +
+                    ". For draw: the points to drag through with the left button held, as x,y pairs separated by spaces, with ; to lift the button between lines, for example 100,100 300,100 300,300; 500,500 600,600"
+                  : ""),
             },
             dy: {
               type: "integer",
@@ -236,6 +241,7 @@ function validate(steps) {
     if (!s || !actions.includes(s.action)) throw Error("Unsupported action");
     if (s.action === "window" && !validWindow(s.text))
       throw Error("Unsupported window command");
+    if (s.action === "draw") strokes(s.text);
     const { action: a, x, y, w, h } = s;
     if (
       ["open", "type", "press", "label", "confirm", "mail"].includes(a) &&

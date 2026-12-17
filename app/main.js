@@ -54,6 +54,7 @@ const { compact, BarBounds } = require("./bar-bounds");
 const { BarHome } = require("./bar-home");
 const { microphones } = require("./microphone");
 const mail = require("./mail");
+const { strokes } = require("./pointer");
 const {
   Fallback,
   choices,
@@ -688,6 +689,10 @@ async function execute(steps, localOnly) {
         mac || driver.hypr ? last : screen.dipToScreenPoint(last),
       );
   };
+  const place = ([x, y]) => ({
+    x: bounds.x + (x * bounds.width) / 1000,
+    y: bounds.y + (y * bounds.height) / 1000,
+  });
   for (const [index, step] of steps.entries()) {
     let s = step;
     const a = s.action;
@@ -735,14 +740,10 @@ async function execute(steps, localOnly) {
       }
     }
     if (driver.hypr && !mailAllowed) {
-      const point =
-        s.x == null
-          ? last
-          : {
-              x: bounds.x + (s.x * bounds.width) / 1000,
-              y: bounds.y + (s.y * bounds.height) / 1000,
-            };
-      if (mail.usesMail(s, await driver.layout(), point, process.pid)) {
+      const point = s.x == null ? last : place([s.x, s.y]);
+      const layout = await driver.layout();
+      const places = a === "draw" ? strokes(s.text).flat().map(place) : [point];
+      if (places.some((p) => mail.usesMail(s, layout, p, process.pid))) {
         await ask({ action: "mail", text: mailReason(s) }, check);
         mailAllowed = true;
         // The model has only seen a black window there. Let it look first.
@@ -844,6 +845,29 @@ async function execute(steps, localOnly) {
           break;
         }
       }
+      await verify();
+      if (guard.unverified) break;
+      continue;
+    }
+    if (a === "draw") {
+      const { width, height } = bounds;
+      // The first press can bring its window to the front. Expect it from then on.
+      let points = 0,
+        front;
+      await driver.draw(output, strokes(s.text), async (point) => {
+        if (token !== epoch) throw Error("Cancelled");
+        // Dragging in another window could move files or select text there.
+        const now = points++ ? await driver.activeWindow() : null;
+        front ??= now;
+        if (now !== (front ?? null))
+          throw Error("Paused · Another window opened while drawing.");
+        last = place([
+          Math.min(point[0], 1000 - 1000 / width),
+          Math.min(point[1], 1000 - 1000 / height),
+        ]);
+      });
+      last = { x: Math.round(last.x), y: Math.round(last.y) };
+      await delay(80);
       await verify();
       if (guard.unverified) break;
       continue;

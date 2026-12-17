@@ -27,11 +27,11 @@ function needsReview(step, item) {
   if (step.action === "press") return !safeKey.test(step.text);
   if (step.action === "window")
     return /^close/.test(step.text) && !spoken(step);
-  return ["record", "copy_region", "type"].includes(step.action);
+  return ["record", "copy_region", "type", "draw"].includes(step.action);
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open", "window"].includes(s.action);
+  ["type", "press", "scroll", "open", "window", "draw"].includes(s.action);
 function signature({ action, x, y, dy, text }, item) {
   if (action.includes("click"))
     return JSON.stringify([

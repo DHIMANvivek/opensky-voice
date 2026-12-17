@@ -84,7 +84,7 @@ function usesMail(step, { clients, monitors, active }, point, pid) {
   if (opensMail(step)) return true;
   if (action === "type" || action === "press")
     return isMail(active) && !(action === "press" && leaves.test(step.text));
-  if (action.includes("click") || action === "scroll")
+  if (action.includes("click") || ["scroll", "draw"].includes(action))
     return !!point && isMail(under(clients, monitors, point, pid));
   if (action === "record")
     return monitors.some((m) => visible(clients, m).some(isMail));

@@ -78,6 +78,7 @@ function approve({ step, item, frame, signal, area }, tr) {
     {
       click: "Click",
       double_click: "Double-click",
+      draw: "Draw",
       right_click: "Right-click",
       record: "Record screen",
       copy_region: "Copy screenshot",

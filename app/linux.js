@@ -1,4 +1,5 @@
 // Linux input is deliberately unprivileged. Never interpolate a prompt into a shell.
+const { openPointer, draw } = require("./pointer");
 const { execFile, execFileSync, spawn } = require("node:child_process");
 const { connect } = require("node:net");
 const { commandFor, pageCommand } = require("./linux-apps");
@@ -396,6 +397,15 @@ function linux(env = process.env, exec = run) {
           String(count),
           button === "right" ? "3" : "1",
         ]);
+    },
+    // Drag along each line with the left button held.
+    async draw(output, lines, check) {
+      const pointer = await openPointer(output.name, env);
+      try {
+        await draw(pointer, lines, check);
+      } finally {
+        pointer.close();
+      }
     },
     async scroll(dy) {
       supported();

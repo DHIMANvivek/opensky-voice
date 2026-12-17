@@ -1,5 +1,6 @@
 // Linux input is deliberately unprivileged. Never interpolate a prompt into a shell.
 const { openPointer, draw } = require("./pointer");
+const { compact } = require("./bar-bounds");
 const { execFile, execFileSync, spawn } = require("node:child_process");
 const { connect } = require("node:net");
 const { commandFor, pageCommand } = require("./linux-apps");
@@ -391,7 +392,7 @@ function linux(env = process.env, execute = run) {
       const { x, y } = place || { x: 0, y: 0 };
       if (![x, y].every((n) => Number.isFinite(n) && n >= -0.25 && n <= 1))
         throw Error("Invalid window position.");
-      const left = `max(0,min(monitor_w-window_w,monitor_w*${x}-min(window_w*0.5,window_w-${Math.round(180 * scale)})))`;
+      const left = `max(0,min(monitor_w-window_w,monitor_w*${x}-min(window_w*0.5,window_w-${Math.round((compact.width / 2) * scale)})))`;
       const top = `max(0,min(monitor_h-window_h,monitor_h*${y}))`;
       const move = place ? `, move = { "${left}", "${top}" }` : "";
       const rule = `hl.window_rule({ name = "opensky-place", match = { title = "^${plain(title)}$" }, no_initial_focus = ${!focus}, no_follow_mouse = true${move} })`;

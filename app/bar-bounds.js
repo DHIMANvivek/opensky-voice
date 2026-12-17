@@ -1,4 +1,4 @@
-const compact = { width: 360, height: 62 };
+const compact = { width: 400, height: 76 };
 const small = { width: 100, height: 48 };
 // How far the anchor is from the left. Resting, the bar is only its right end,
 // so the microphone stays under the pointer when the rest opens.
@@ -11,7 +11,7 @@ const anchor = (width, scale = 1) =>
 // Dragging either size establishes a new anchor on the current display.
 class BarBounds {
   place(area, current, height, size = "") {
-    const widths = { small: small.width, wide: 480, large: 760 };
+    const widths = { small: small.width, wide: 520, large: 760 };
     const width = Math.min(
       area.width,
       widths[size === true ? "wide" : size] || compact.width,

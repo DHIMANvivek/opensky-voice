@@ -1,7 +1,7 @@
 // Hyprland ignores a window that asks to be dragged, and applies its window
 // rule again every time the bar opens. So move the bar through Hyprland, and
 // remember its place as a share of the display: it then fits any display.
-const { anchor } = require("./bar-bounds");
+const { anchor, compact } = require("./bar-bounds");
 const share = (n, least = 0) =>
   Math.round(Math.min(1, Math.max(least, n)) * 1e4) / 1e4;
 // At the left edge, the anchor of the resting bar is outside the display.
@@ -20,7 +20,7 @@ function placeOf(win, monitor, scale = 1) {
   return {
     x: share(
       (win.x + anchor(win.width, scale) - monitor.x) / monitor.width,
-      win.width < 360 * scale ? outside : 0,
+      win.width < compact.width * scale ? outside : 0,
     ),
     y: share((win.y - monitor.y) / monitor.height),
   };

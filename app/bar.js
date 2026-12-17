@@ -118,7 +118,7 @@ new MutationObserver(syncSize).observe(panel, {
 {
   let from = null;
   $("command").addEventListener("pointerdown", (e) => {
-    from = e.target.closest("button, input, [role=button]") ? null : e;
+    from = e.target.closest("button, textarea, [role=button]") ? null : e;
   });
   $("command").addEventListener("pointermove", (e) => {
     if (
@@ -205,7 +205,30 @@ $("expand").onclick = () => {
   $("expand").textContent = large ? "Make smaller" : "Expand";
   resizeBar();
 };
-$("said").onclick = () => $("said").classList.toggle("open");
+$("saidText").onclick = () => {
+  // Not while selecting a part of it.
+  if (getSelection().isCollapsed) $("said").classList.toggle("open");
+};
+// Put the request back, to correct a word or change it, and send it again.
+let lastSaid = "";
+function edit() {
+  if (!lastSaid) return;
+  input.value = lastSaid;
+  wake();
+  refresh();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+$("edit").onclick = edit;
+input.onkeydown = (e) => {
+  if (e.isComposing) return;
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    $("command").requestSubmit();
+  } else if (e.key === "ArrowUp" && !input.value) {
+    e.preventDefault();
+    edit();
+  }
+};
 function status(message) {
   const text = message;
   listeningMessage = text === "Listening…" || text === tr("Listening…");
@@ -233,7 +256,8 @@ input.oninput = () => {
 };
 // What was sent, so it is clear that the words arrived and were understood.
 function said(text) {
-  $("said").textContent = text;
+  $("saidText").textContent = text;
+  if (text) lastSaid = text;
   $("said").hidden = !text;
   $("said").classList.remove("open");
   if (text) preview("");

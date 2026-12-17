@@ -19,13 +19,14 @@
           title="Click to open or fold, drag to move"
         />
         <div id="entry">
-          <input
+          <textarea
             id="prompt"
             dir="auto"
+            rows="1"
             placeholder="Ask Aviator…"
             autocomplete="off"
             aria-label="Command"
-          />
+          ></textarea>
           <div id="identity" role="button" title="Change the AI model" hidden>
             <span id="dot"></span><span id="activeModel"></span
             ><span id="change" aria-hidden="true">▾</span
@@ -60,7 +61,15 @@
           ><span class="waves"><i></i><i></i><i></i><i></i><i></i></span>
         </button>
       </form>
-      <div id="said" dir="auto" hidden></div>
+      <div id="said" hidden>
+        <div class="by">
+          <b>You</b
+          ><button id="edit" type="button" title="Change it and send it again">
+            Edit
+          </button>
+        </div>
+        <div id="saidText" dir="auto"></div>
+      </div>
       <section id="response" hidden>
         <div role="status" id="answer" dir="auto"></div>
         <button id="dismiss" title="Dismiss">×</button>

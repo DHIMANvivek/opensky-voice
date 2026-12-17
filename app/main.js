@@ -1104,7 +1104,7 @@ function connect() {
     point: (text) => guard.point(text),
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
-    done: finish,
+    done: replied,
     preview: () => visibility?.restore(),
     error: (message) => {
       if (switchAI(message)) return;
@@ -1177,6 +1177,7 @@ ipcMain.on("resize", (event, height, settings) => {
   )
     return;
   showingSettings = settings;
+  if (settings) noAnswer();
   const bounds = bar.getBounds();
   const area = screen.getDisplayMatching(bounds).workArea;
   const next = layout.place(area, bounds, height, settings);
@@ -1288,9 +1289,22 @@ function warm() {
     if (needsSetup(e.message)) ui("reconnect");
   }
 }
+// Someone who asked by voice can answer by voice, without the key.
+let byVoice = false,
+  question = "";
+const asks = (message) =>
+  /\?["”’')*\s]*$|\?\s/.test(message.trim().split("\n").at(-1));
+function replied(message) {
+  finish(message);
+  if (!driver.hypr || !byVoice || voice || showingSettings || reviewing())
+    return;
+  if (!asks(message) || bar.isDestroyed() || !bar.isVisible()) return;
+  question = message;
+  talk.answer();
+}
 // Hold Alt, or the microphone button, and speak. Letting go sends it.
 const talk = new Talk({
-  start() {
+  start(answering) {
     // Speaking again takes over from whatever is still running.
     if (busy) {
       if (live) live.interrupt();
@@ -1299,8 +1313,10 @@ const talk = new Talk({
     }
     clearTimeout(idleTimer);
     if (!bar.isVisible()) visibility.reveal();
-    ui("talk", true);
-    status(tr("Listening…"));
+    // Keep the question in view while it is being answered.
+    ui("talk", answering ? "answer" : true);
+    if (answering) watchEscape();
+    else status(tr("Listening…"));
     warm();
   },
   end: () => ui("talk", false),
@@ -1318,7 +1334,12 @@ const talk = new Talk({
     ui("partial", "");
     finish(seconds < 1.5 ? "" : "I didn’t hear anything. Hold Alt and speak.");
   },
+  quiet() {
+    ui("reset");
+    finish(question);
+  },
   async submit(text) {
+    byVoice = true;
     ui("said", text);
     if (/^(?:stop|cancel|never ?mind|nothing)$/i.test(text))
       return finish("Stopped");
@@ -1352,7 +1373,17 @@ ipcMain.on("talkDone", () => {
   talk.finished();
 });
 ipcMain.on("talkFailed", (_, message) => stop(String(message)));
-ipcMain.on("command", (_, input) => runCommand(input));
+// Typing, or opening Settings, instead of answering aloud.
+function noAnswer() {
+  if (!talk.now?.auto) return;
+  talk.cancel();
+  ui("reset");
+}
+ipcMain.on("command", (_, input) => {
+  noAnswer();
+  byVoice = false;
+  return runCommand(input);
+});
 async function runCommand(input) {
   if (!input.trim()) return;
   ui("said", input.trim());

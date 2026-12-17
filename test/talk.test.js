@@ -151,3 +151,53 @@ test("headset noise is not a request when the built-in microphone heard nobody",
     assert.deepEqual(events, ["start", "end", expected]);
   }
 });
+
+test("an answer is heard without the key and sent after a pause", async () => {
+  let reply = { text: "", start: Infinity };
+  const { talk, events, speak } = setup({
+    every: 10,
+    recognize: async () => reply,
+  });
+  talk.answer();
+  talk.answer();
+  speak(50);
+  reply = { text: "cute cats", start: 0.1, end: 0.9 };
+  await wait(40);
+  // Still within a second of the last word.
+  assert.ok(!events.includes("end"));
+  speak(50, 0);
+  await wait(40);
+  assert.equal(events.filter((e) => e === "end").length, 1);
+  await talk.finished();
+  assert.equal(events.at(-1), "submit cute cats");
+  assert.equal(events.filter((e) => e === "start").length, 1);
+});
+test("the microphone closes quietly when nobody answers", async () => {
+  let quiet = 0;
+  const { talk, events, speak } = setup({
+    patience: 40,
+    quiet: () => quiet++,
+  });
+  talk.answer();
+  speak(80, 0);
+  await wait(80);
+  assert.equal(quiet, 1);
+  assert.equal(talk.active, false);
+  assert.deepEqual(events, ["start"]);
+});
+test("holding the key during an answer sends it on release", async () => {
+  const { talk, events, speak } = setup({
+    every: 10,
+    patience: 30,
+    quiet: () => events.push("quiet"),
+    recognize: async () => ({ text: "cats", start: 0, end: 0.1 }),
+  });
+  talk.answer();
+  talk.down();
+  speak(100);
+  await wait(60);
+  assert.ok(!events.includes("end") && !events.includes("quiet"));
+  talk.up();
+  await talk.finished();
+  assert.equal(events.at(-1), "submit cats");
+});

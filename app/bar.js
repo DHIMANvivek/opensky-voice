@@ -283,12 +283,12 @@ async function record(rate, v, wait = false) {
 }
 // Hold to talk: the microphone is open only while the key or button is down.
 let talking = false;
-async function startTalk() {
+async function startTalk(answering = false) {
   if (voice || talking) return;
   const v = version;
   talking = voice = true;
   preview((prompting = "Starting mic…"));
-  said("");
+  if (!answering) said("");
   refresh();
   try {
     const choices = knownMics.length ? knownMics : await micChoices();
@@ -488,7 +488,7 @@ sky.on("ui", async (name, data) => {
       status(data);
       break;
     case "talk":
-      if (data) startTalk();
+      if (data) startTalk(data === "answer");
       else endTalk();
       break;
     case "said":

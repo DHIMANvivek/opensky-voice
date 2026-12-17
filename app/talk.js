@@ -1,5 +1,6 @@
-// Hold to talk. The microphone is open only between press and release, and the
-// recording becomes one typed-style request when the key comes up.
+// Hold to talk. The microphone is open between press and release, and the
+// recording becomes one typed-style request when the key comes up. It also opens
+// for the answer when Opensky has asked a question.
 const { wave, level } = require("./speech");
 
 // Whisper invents phrases such as "Thank you" for a recording without speech.
@@ -20,11 +21,14 @@ class Talk {
     submit,
     nothing,
     fail,
+    quiet,
     recognize,
     rate = 16000,
     hold = 180,
     every = 450,
     longest = 120000,
+    patience = 9000,
+    pause = 1,
   }) {
     Object.assign(this, {
       start,
@@ -33,11 +37,14 @@ class Talk {
       submit,
       nothing,
       fail,
+      quiet,
       recognize,
       rate,
       hold,
       every,
       longest,
+      patience,
+      pause,
     });
     this.now = null;
   }
@@ -46,14 +53,32 @@ class Talk {
   }
   // Alt is also part of other shortcuts. Only a real hold opens the microphone.
   down() {
+    // Taking the key during an answer: from now on, letting go ends it.
+    if (this.now?.auto) {
+      clearTimeout(this.now.silence);
+      this.now.auto = false;
+    }
     if (this.now) return;
     const now = (this.now = { parts: [], cover: [], waiting: true });
-    now.timer = setTimeout(() => {
-      now.waiting = false;
-      now.timer = setTimeout(() => this.up(), this.longest);
-      now.poll = setInterval(() => this.preview(now), this.every);
-      this.start();
-    }, this.hold);
+    now.timer = setTimeout(() => this.open(now), this.hold);
+  }
+  open(now) {
+    now.waiting = false;
+    now.timer = setTimeout(() => this.up(), this.longest);
+    now.poll = setInterval(() => this.preview(now), this.every);
+    this.start(now.auto);
+  }
+  // Opensky asked something. Hear the answer without the key: it ends with a
+  // pause, and the microphone closes again if nobody answers.
+  answer() {
+    if (this.now) return;
+    const now = (this.now = { parts: [], cover: [], auto: true });
+    now.silence = setTimeout(() => {
+      if (this.now !== now || now.ending || now.heard) return;
+      this.cancel();
+      this.quiet();
+    }, this.patience);
+    this.open(now);
   }
   up() {
     const { now } = this;
@@ -82,23 +107,33 @@ class Talk {
     if (this.active) this.now.cover.push(Buffer.from(bytes));
   }
   async hear(now, signal) {
-    const read = async (parts) =>
-      parts.length >= 15 && spoken(parts)
-        ? this.recognize(wave(Buffer.concat(parts), this.rate), signal)
-        : { text: "", start: Infinity };
+    const none = { text: "", start: Infinity };
+    const read = async (parts) => {
+      const { length } = parts;
+      if (length < 15 || !spoken(parts)) return none;
+      const sound = wave(Buffer.concat(parts), this.rate);
+      return { ...(await this.recognize(sound, signal)), parts, length };
+    };
     const cover = await read(now.cover);
-    if (cover.text && cover.start < (now.lead ?? Infinity) - 0.1)
-      return cover.text;
+    if (cover.text && cover.start < (now.lead ?? Infinity) - 0.1) return cover;
     // The built-in microphone heard nobody, so this may be a headset's noise.
-    if (now.cover.length && !cover.text && !clear(now.parts)) return "";
-    return (await read(now.parts)).text || cover.text;
+    if (now.cover.length && !cover.text && !clear(now.parts)) return none;
+    const main = await read(now.parts);
+    return main.text ? main : cover;
   }
   preview(now) {
     if (now.reading) return;
     const controller = (now.reading = new AbortController());
     this.hear(now, controller.signal)
-      .then((text) => {
-        if (this.now === now && !now.ending && text) this.partial(text);
+      .then(({ text, end, parts, length }) => {
+        if (this.now !== now || now.ending || !text) return;
+        now.heard = true;
+        this.partial(text);
+        // Done speaking, unless more was said while this was being read.
+        if (!now.auto || length / 50 - end < this.pause) return;
+        if (clear(parts.slice(length))) return;
+        now.text = text;
+        this.up();
       })
       .catch(() => {})
       .finally(() => (now.reading = null));
@@ -110,7 +145,7 @@ class Talk {
     const seconds = Math.max(now.parts.length, now.cover.length) / 50;
     const controller = (this.request = new AbortController());
     try {
-      const text = await this.hear(now, controller.signal);
+      const text = now.text || (await this.hear(now, controller.signal)).text;
       if (controller.signal.aborted) return;
       if (text) await this.submit(text);
       else this.nothing(seconds);
@@ -123,6 +158,7 @@ class Talk {
     this.request = null;
     if (!this.now) return;
     clearTimeout(this.now.timer);
+    clearTimeout(this.now.silence);
     clearInterval(this.now.poll);
     this.now.reading?.abort();
     this.now = null;

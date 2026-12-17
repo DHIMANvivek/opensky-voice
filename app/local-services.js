@@ -174,7 +174,7 @@ const silent = (segments) =>
 async function transcribe(...args) {
   return (await recognize(...args)).text;
 }
-// The words, and how many seconds into the recording they begin.
+// The words, and at how many seconds into the recording they begin and end.
 async function recognize(wav, request, signal, language, home) {
   const token = whisperLanguage(language);
   if (!token)
@@ -223,7 +223,11 @@ async function recognize(wav, request, signal, language, home) {
     trimmed,
   )
     ? nothing
-    : { text: trimmed, start: reply.segments?.[0]?.start ?? 0 };
+    : {
+        text: trimmed,
+        start: reply.segments?.[0]?.start ?? 0,
+        end: reply.segments?.at(-1)?.end ?? Infinity,
+      };
 }
 module.exports = {
   studioId,

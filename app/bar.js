@@ -122,7 +122,8 @@ function reset() {
   context?.close();
   context = null;
   stream?.getTracks().forEach((t) => t.stop());
-  stream = source = listenTo = null;
+  cover?.getTracks().forEach((t) => t.stop());
+  stream = cover = source = listenTo = null;
   showLevel(0);
   voice = busy = talking = hearing = false;
   preview("");
@@ -174,6 +175,7 @@ async function openMic(choices) {
   return navigator.mediaDevices.getUserMedia(micOptions());
 }
 let source,
+  cover,
   listenTo,
   changing = false;
 function useMic(mic) {
@@ -233,23 +235,48 @@ async function startVoice(automatic) {
   await record(session.rate || 24000, v);
   if (v === version && session.capture) await capture();
 }
+// Voices start above 100 Hz. A laptop's own microphone mostly hears its fan and a
+// pop when it opens, and both are below that.
+function recorderFor(channel, v) {
+  const low = new BiquadFilterNode(context, {
+    type: "highpass",
+    frequency: 110,
+  });
+  const steep = new BiquadFilterNode(context, {
+    type: "highpass",
+    frequency: 110,
+  });
+  const processor = new AudioWorkletNode(context, "pcm");
+  processor.port.onmessage = (e) => {
+    if (!voice || v !== version) return;
+    if (channel === "audio" || !hearing) hear(e.data);
+    sky.send(channel, e.data);
+  };
+  processor.connect(context.destination);
+  // Connect it only with a microphone: the filters send silence without one.
+  return (input) => input.connect(low).connect(steep).connect(processor);
+}
+// Until the headset is ready, and in case it missed the beginning.
+async function openCover(id, v) {
+  const mic = await navigator.mediaDevices.getUserMedia(micOptions(id));
+  if (v !== version) return mic.getTracks().forEach((t) => t.stop());
+  cover = mic;
+  recorderFor("cover", v)(context.createMediaStreamSource(mic));
+  hearing = true;
+  refresh();
+  preview((prompting = "Speak now…"));
+}
 async function record(rate, v, wait = false) {
   // Nothing is played, so don't run on the speakers' clock. A Bluetooth headset
   // stops it while switching to its microphone, and recording would stop too.
   context = new AudioContext({ sampleRate: rate, sinkId: { type: "none" } });
   await context.audioWorklet.addModule("audio.js");
   if (v !== version) return;
-  const processor = new AudioWorkletNode(context, "pcm");
-  processor.port.onmessage = (e) => {
-    if (!voice || v !== version) return;
-    hear(e.data);
-    sky.send("audio", e.data);
-  };
-  processor.connect(context.destination);
+  const recordFrom = recorderFor("audio", v);
   listenTo = (mic) => {
     source?.disconnect();
     source = context.createMediaStreamSource(mic);
-    source.connect(processor);
+    recordFrom(source);
   };
   if (!wait) listenTo(stream);
   await context.resume();
@@ -260,51 +287,37 @@ async function startTalk() {
   if (voice || talking) return;
   const v = version;
   talking = voice = true;
-  preview("Wait, starting mic…");
+  preview((prompting = "Starting mic…"));
   said("");
   refresh();
   try {
     const choices = knownMics.length ? knownMics : await micChoices();
-    let mic = await openMic(choices);
-    if (v !== version) {
-      mic.getTracks().forEach((t) => t.stop());
-      return;
-    }
-    useMic(mic);
     changing = true;
+    const opening = openMic(choices);
+    opening.catch(() => {});
     await record(16000, v, true);
-    let ready = await whenReady(mic, v);
-    if (v !== version) return;
-    if (!ready && choices.length > 1) {
-      // The headset never started. Use the next microphone instead.
-      const silent = mic;
-      mic = await openMic(choices.slice(1));
-      if (v !== version) {
-        mic.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      useMic(mic);
-      silent.getTracks().forEach((t) => t.stop());
-      ready = await whenReady(mic, v);
-      if (v !== version) return;
-    }
-    if (mic.getAudioTracks()[0].label !== headsetName)
-      await new Promise((resolve) => setTimeout(resolve, 500));
+    if (v !== version)
+      return void opening.then((m) => m.getTracks().forEach((t) => t.stop()));
+    const bluetooth = !!headsetName && choices.length > 1;
+    if (bluetooth) openCover(choices[1], v).catch(() => {});
+    const mic = await opening;
+    if (v !== version) return mic.getTracks().forEach((t) => t.stop());
+    useMic(mic);
+    // A headset that never starts leaves everything to the built-in microphone.
+    if (headsetName && !(await whenReady(mic, v))) return;
     if (v !== version) return;
     listenTo(mic);
     hearing = true;
     refresh();
-    prompting = "Speak now · " + mic.getAudioTracks()[0].label;
-    preview(prompting);
+    if (!spoken || spoken === prompting)
+      preview((prompting = "Speak now · " + mic.getAudioTracks()[0].label));
   } catch (e) {
     if (v === version) sky.send("talkFailed", e.message);
   } finally {
     changing = false;
   }
 }
-// A microphone isn't useful the moment it opens. A Bluetooth headset is silent
-// for a second or more while it leaves music mode, and a built-in one starts with
-// a loud pop. Only record once it is ready, and say when to speak.
+// A Bluetooth headset is silent for a second or more while it leaves music mode.
 async function whenReady(mic, v) {
   const probe = context.createAnalyser();
   const input = context.createMediaStreamSource(mic);

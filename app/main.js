@@ -34,7 +34,7 @@ const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
-const { ready, discover, localSetup, transcribe } = require("./local-services");
+const { ready, discover, localSetup, recognize } = require("./local-services");
 const { Subscription, Server } = require("./codex");
 const { Claude, Session } = require("./claude");
 const { OpenRouter, catalog } = require("./openrouter");
@@ -1163,6 +1163,7 @@ ipcMain.on("audio", (_, bytes) => {
   if (talk.active) talk.audio(bytes);
   else if (voice && !reviewing()) live?.audio(bytes);
 });
+ipcMain.on("cover", (_, bytes) => talk.cover(bytes));
 ipcMain.handle("microphones", () =>
   linux ? microphones(runFile) : { names: [], headset: null },
 );
@@ -1261,8 +1262,8 @@ const talk = new Talk({
   },
   end: () => ui("talk", false),
   partial: (text) => ui("partial", text),
-  transcribe(audio, signal) {
-    return transcribe(
+  recognize(audio, signal) {
+    return recognize(
       audio,
       fetch,
       signal,

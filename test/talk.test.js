@@ -12,7 +12,7 @@ function setup(options = {}) {
     submit: (text) => events.push("submit " + text),
     nothing: () => events.push("nothing"),
     fail: (e) => events.push("fail " + e.message),
-    transcribe: async () => "open my notes",
+    recognize: async () => ({ text: "open my notes", start: 0 }),
     hold: 20,
     every: 1000,
     ...options,
@@ -55,15 +55,16 @@ test("silence sends nothing", async () => {
 test("stopping while the words are written down sends nothing", async () => {
   let finish;
   const { talk, events, speak } = setup({
-    transcribe: () => new Promise((resolve) => (finish = resolve)),
+    recognize: () => new Promise((resolve) => (finish = resolve)),
   });
   talk.down();
   await wait(40);
   speak(50);
   talk.up();
   const done = talk.finished();
+  await wait(5);
   talk.cancel();
-  finish("delete everything");
+  finish({ text: "delete everything", start: 0 });
   await done;
   assert.deepEqual(events, ["start", "end"]);
 });
@@ -103,4 +104,50 @@ test("live words appear only after someone has spoken", async () => {
   await wait(40);
   talk.cancel();
   assert.ok(events.includes("partial open my notes"));
+});
+test("words spoken before the headset was ready come from the built-in microphone", async () => {
+  // The headset's recording is the shorter one.
+  const hear = (start) => async (audio) =>
+    audio.length > 60000
+      ? { text: "open my chrome", start }
+      : { text: "I don't know", start: 0 };
+  for (const [start, text] of [
+    [0.3, "open my chrome"],
+    [1.4, "I don't know"],
+  ]) {
+    const { talk, events, speak } = setup({ recognize: hear(start) });
+    talk.down();
+    await wait(40);
+    for (let i = 0; i < 50; i++) talk.cover(Buffer.alloc(640, 20));
+    speak(30);
+    for (let i = 0; i < 30; i++) talk.cover(Buffer.alloc(640, 20));
+    talk.up();
+    await talk.finished();
+    assert.deepEqual(events, ["start", "end", "submit " + text]);
+  }
+});
+test("the built-in microphone is enough when the headset never starts", async () => {
+  const { talk, events } = setup();
+  talk.down();
+  await wait(40);
+  for (let i = 0; i < 50; i++) talk.cover(Buffer.alloc(640, 20));
+  talk.up();
+  await talk.finished();
+  assert.deepEqual(events, ["start", "end", "submit open my notes"]);
+});
+test("headset noise is not a request when the built-in microphone heard nobody", async () => {
+  for (const [size, expected] of [
+    [1, "nothing"],
+    [8, "submit open my notes"],
+  ]) {
+    const { talk, events, speak } = setup();
+    talk.down();
+    await wait(40);
+    for (let i = 0; i < 60; i++) talk.cover(Buffer.alloc(640));
+    speak(20, 0);
+    speak(30, size);
+    talk.up();
+    await talk.finished();
+    assert.deepEqual(events, ["start", "end", expected]);
+  }
 });

@@ -151,6 +151,7 @@ async function discover(provider, request = fetch, checkSpeech = true) {
 // Short utterances in these scripts are prone to homophones and romanization.
 // Use nouns only. An echoed hint must never be an executable command.
 const vocabulary = {
+  en: "Open my Chrome. Open YouTube. Search Google for flights. Close this window.",
   ar: "الحاسوب، الآلة الحاسبة، المتصفح، البريد، الإعدادات، التقويم.",
   hi: "डेस्कटॉप, कैलकुलेटर, ब्राउज़र, ईमेल, सेटिंग्स, कैलेंडर।",
   ja: "デスクトップ、電卓、ブラウザ、メール、設定、カレンダー。",
@@ -170,7 +171,11 @@ const silent = (segments) =>
   Array.isArray(segments) &&
   segments.length > 0 &&
   segments.every((s) => s.no_speech_prob > 0.6 && s.avg_logprob < -1);
-async function transcribe(wav, request, signal, language, home) {
+async function transcribe(...args) {
+  return (await recognize(...args)).text;
+}
+// The words, and how many seconds into the recording they begin.
+async function recognize(wav, request, signal, language, home) {
   const token = whisperLanguage(language);
   if (!token)
     throw Error(
@@ -205,19 +210,20 @@ async function transcribe(wav, request, signal, language, home) {
   const { text } = reply;
   if (typeof text !== "string") throw Error("Missing local transcript.");
   if (token === "auto" && misheard(reply, home))
-    return transcribe(wav, request, signal, home);
-  if (silent(reply.segments)) return "";
+    return recognize(wav, request, signal, home);
+  const nothing = { text: "", start: Infinity };
+  if (silent(reply.segments)) return nothing;
   const trimmed = text
     .replace(/\s+/g, " ")
     .trim()
     .replace(/[.!?。]+$/u, "")
     .trim();
-  if (hint && hint.replace(/[.。]+$/u, "") === trimmed) return "";
+  if (hint && hint.replace(/[.。]+$/u, "") === trimmed) return nothing;
   return /^(?:\[.*\]|\(.*\)|♪.*|you|thank you|thanks for watching)$/i.test(
     trimmed,
   )
-    ? ""
-    : trimmed;
+    ? nothing
+    : { text: trimmed, start: reply.segments?.[0]?.start ?? 0 };
 }
 module.exports = {
   studioId,
@@ -229,4 +235,5 @@ module.exports = {
   studioModel,
   verifyOllama,
   transcribe,
+  recognize,
 };

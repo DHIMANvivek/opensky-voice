@@ -1,0 +1,243 @@
+const { setTimeout: wait } = require("node:timers/promises");
+const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
+const { spoken } = require("../commands");
+
+const uncertain =
+  "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
+const changed =
+  "The screen changed. Check the result in the new image before continuing.";
+const navigation =
+  /^(?:back|forward|previous page|next page|zoom in|zoom out|scroll up|scroll down|show more|show less|search|find|play|pause|mute|unmute)$/i;
+const safeKey =
+  /^(?:tab|shift\+tab|escape|left|right|up|down|home|end|pageup|pagedown|primary\+[lfta=\-1-9]|ctrl\+(?:shift\+)?tab)$/i;
+
+// A model cannot grant itself permission with a "confirmed" flag or a reply.
+// Unknown targets get the same review as explicitly sensitive ones.
+function centerButton(step, item) {
+  return (
+    step.action === "click" &&
+    item?.role === "button" &&
+    Math.abs(step.x - item.x) <= 1 &&
+    Math.abs(step.y - item.y) <= 1
+  );
+}
+function needsReview(step, item) {
+  if (step.action.includes("click"))
+    return !(centerButton(step, item) && navigation.test(item.name));
+  if (step.action === "press") return !safeKey.test(step.text);
+  if (step.action === "window")
+    return /^close/.test(step.text) && !spoken(step);
+  return ["record", "copy_region", "type"].includes(step.action);
+}
+const mutates = (s) =>
+  s.action.includes("click") ||
+  ["type", "press", "scroll", "open", "window"].includes(s.action);
+function signature({ action, x, y, dy, text }, item) {
+  if (action.includes("click"))
+    return JSON.stringify([
+      action,
+      ...(item
+        ? [item.target.window, item.target.control.id]
+        : [Math.round(x / 5), Math.round(y / 5)]),
+    ]);
+  if (action === "scroll") return JSON.stringify([action, dy]);
+  return JSON.stringify([action, text]);
+}
+const stale = () => {
+  throw Error("Paused · The target changed. Ask again.");
+};
+
+class Guard {
+  constructor({
+    access,
+    bounds,
+    read,
+    approve,
+    patchMatches,
+    showLabel,
+    asks = () => true,
+    window = null,
+    delay = wait,
+  }) {
+    Object.assign(this, {
+      access,
+      bounds,
+      read,
+      approve,
+      patchMatches,
+      showLabel,
+      asks,
+      window,
+      delay,
+    });
+    this.reset();
+  }
+  reset() {
+    this.controller?.abort();
+    this.controller = new AbortController();
+    this.access.close();
+    this.observation = this.retry = this.cached = this.attempt = null;
+    this.unverified = false;
+  }
+  get signal() {
+    return this.controller.signal;
+  }
+  map() {
+    const bounds = this.bounds();
+    if (!bounds) return Promise.resolve([]);
+    return this.access.run("snapshot").then((s) => controlMap(s, bounds));
+  }
+  async point(text) {
+    const label = pointTarget(text);
+    if (!label) return false;
+    const { signal } = this;
+    const item = findLabel(await this.map(), label);
+    if (
+      !item ||
+      signal.aborted ||
+      !(await this.access.run("matches", item.target)) ||
+      signal.aborted
+    )
+      return false;
+    this.showLabel({ action: "label", text: label, x: item.x, y: item.y });
+    return true;
+  }
+  // Start a read only for a command, never for idle live video. Without
+  // permission to share labels, model inference starts without waiting for it.
+  async observe(frame, share = false) {
+    if (!frame) {
+      this.observation = null;
+      this.access.close();
+      return "";
+    }
+    const current = (this.observation = { frame, map: this.map() });
+    if (!share) return "";
+    const controls = await current.map;
+    return this.observation === current ? hints(controls) : "";
+  }
+  takeFrame() {
+    const cached = this.cached;
+    this.cached = null;
+    return cached && performance.now() - cached.at < 180 ? cached.frame : null;
+  }
+  async before(step, check) {
+    const { signal, observation } = this;
+    this.cached = null;
+    signal.throwIfAborted();
+    if (this.unverified && !observation?.map && mutates(step))
+      throw Error("Paused · Waiting for a new screen.");
+    const click = step.action.includes("click");
+    const item =
+      click && step.x != null && observation
+        ? hit(await (observation.map ??= this.map()), step.x, step.y)
+        : null;
+    signal.throwIfAborted();
+    if (mutates(step)) {
+      this.attempt = signature(step, item);
+      if (this.attempt === this.retry)
+        throw Error("Paused · That action had no visible effect.");
+    }
+    const review = needsReview(step, item) && this.asks();
+    if (!click && !review) return {};
+    await check();
+    const frame = observation?.frame ?? (await this.read());
+    if (!observation) this.observation = { frame, map: null };
+    signal.throwIfAborted();
+    if (!frame) stale();
+    // Keys go to a window, not to a place on the screen. A clock, a video or a
+    // blinking caret elsewhere doesn't change where they end up.
+    const window = !click && this.window ? await this.window() : null;
+    if (review) {
+      if (!(await this.approve({ step, item, frame, signal })))
+        throw Error("Action cancelled");
+      signal.throwIfAborted();
+      await this.delay(85);
+      signal.throwIfAborted();
+      await check(true);
+    }
+    // A target must still look as it did in the proposal after confirmation.
+    // This also protects unlabelled controls and apps with no accessibility API.
+    if (window) {
+      if ((await this.window()) !== window) stale();
+      signal.throwIfAborted();
+    } else {
+      const now = await this.read();
+      signal.throwIfAborted();
+      if (!this.patchMatches(frame, now, step)) stale();
+    }
+    await check();
+    if (!item) return { frame };
+    if (centerButton(step, item)) {
+      // Native activation can await a slow app. Preserve takeover while it runs.
+      let paused;
+      const poll = setInterval(
+        () =>
+          Promise.resolve()
+            .then(() => check())
+            .catch((error) => {
+              if (!signal.aborted && !paused) {
+                paused = error;
+                this.access.close();
+              }
+            }),
+        35,
+      );
+      let ok;
+      try {
+        ok = await this.access.run("press", { ...item.target, check });
+      } finally {
+        clearInterval(poll);
+      }
+      if (paused) throw paused;
+      signal.throwIfAborted();
+      // A timed-out activation may have succeeded. Never send a second click.
+      if (!ok)
+        throw Error(
+          "Paused · Couldn’t confirm this button. No second click was sent.",
+        );
+      return { pressed: true };
+    }
+    return { frame, target: item.target };
+  }
+  async recheck({ target, frame }, step) {
+    const { signal } = this;
+    if (target && !(await this.access.run("matches", target))) stale();
+    signal.throwIfAborted();
+    const now = await this.read();
+    signal.throwIfAborted();
+    if (!this.patchMatches(frame, now, step)) stale();
+  }
+  // An app opened on another display. The old screen says nothing about it.
+  elsewhere() {
+    this.observation = this.cached = this.retry = null;
+    this.unverified = false;
+  }
+  async after(step, more) {
+    if (!mutates(step)) return "";
+    const { signal, observation } = this;
+    if (!observation) return "";
+    const next = async () => {
+      signal.throwIfAborted();
+      const frame = await this.read();
+      signal.throwIfAborted();
+      if (!frame) throw Error("No current screen. Paused.");
+      return frame;
+    };
+    let frame = await next();
+    // Pay for another sample only if the first frame looks unchanged.
+    if (frame === observation.frame) {
+      await this.delay(120);
+      frame = await next();
+    }
+    this.unverified = frame === observation.frame;
+    this.retry = this.unverified ? this.attempt : null;
+    this.cached = { frame, at: performance.now() };
+    // Another complete call can arrive in this same model response.
+    // Keep its baseline, but never reuse the previous control identities.
+    this.observation = { frame, map: null };
+    return this.unverified
+      ? uncertain + (more ? " Remaining actions were skipped." : "")
+      : changed;
+  }
+}
+module.exports = { Guard, needsReview, mutates };

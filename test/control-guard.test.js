@@ -325,3 +325,44 @@ test("approvals can be turned off, and typing follows the window, not the pixels
     /target changed/,
   );
 });
+test("a place that keeps changing is clicked once the model has looked again", async () => {
+  const { Moved } = require("../app/controls/guard");
+  let window = "browser",
+    frame = 0,
+    asks = false;
+  const guard = new Guard({
+    bounds: () => null,
+    access: { close() {} },
+    read: async () => "frame " + frame++,
+    approve: async () => true,
+    patchMatches: (a, b) => a === b,
+    asks: () => asks,
+    window: async () => window,
+    delay: async () => {},
+  });
+  const click = async (x, y) => {
+    guard.observation = { frame: "seen", map: Promise.resolve([]) };
+    return guard.before({ action: "click", x, y }, async () => {});
+  };
+  // A video thumbnail: the first try looks again, the second one clicks.
+  await assert.rejects(click(500, 500), Moved);
+  guard.elsewhere();
+  const before = await click(510, 495);
+  // Pointing at it starts a preview. The same window is enough by then.
+  await guard.recheck(before, { action: "click", x: 510, y: 495 });
+  window = "dialog";
+  await assert.rejects(
+    guard.recheck(before, { action: "click", x: 510, y: 495 }),
+    Moved,
+  );
+  // Another place or another window has to be looked at again as well.
+  await assert.rejects(click(510, 495), Moved);
+  await assert.rejects(click(100, 100), Moved);
+  // Someone who reviews each click approved that picture, not a new one.
+  asks = true;
+  await assert.rejects(click(100, 100), (e) => !(e instanceof Moved));
+  // A new request starts over.
+  asks = false;
+  guard.reset();
+  await assert.rejects(click(100, 100), Moved);
+});

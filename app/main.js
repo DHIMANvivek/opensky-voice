@@ -65,7 +65,7 @@ const runFile = require("node:util").promisify(
   require("node:child_process").execFile,
 );
 const { Visibility, watchActiveWindow } = require("./visibility");
-const { Guard, needsReview } = require("./controls/guard");
+const { Guard, Moved, needsReview } = require("./controls/guard");
 const { platformAccess } = require("./controls/platform");
 const { pointTarget } = require("./controls/map");
 const {
@@ -754,7 +754,21 @@ async function execute(steps, localOnly) {
         }
       }
     }
-    const before = localOnly ? {} : await guard.before(s, check);
+    // The page changed under the place to click, and nothing was clicked. That is
+    // no reason to give up: show the model the new picture and let it go on.
+    const again = (error) => {
+      if (!(error instanceof Moved) || token !== epoch) throw error;
+      guard.elsewhere();
+      result =
+        "Not clicked: that place looked different by now, so the page may have still been loading or a video was playing. Nothing after it ran. Find the target in the new image and continue.";
+    };
+    let before = {};
+    try {
+      if (!localOnly) before = await guard.before(s, check);
+    } catch (error) {
+      again(error);
+      break;
+    }
     if (token !== epoch) throw Error("Cancelled");
     const verify = async () => {
       if (localOnly) return;
@@ -879,7 +893,12 @@ async function execute(steps, localOnly) {
     }
     if (a.includes("click")) {
       if (!localOnly) {
-        await guard.recheck(before, s);
+        try {
+          await guard.recheck(before, s);
+        } catch (error) {
+          again(error);
+          break;
+        }
         const current = await check();
         if (process.platform === "win32")
           alignWindowsPointer(last, current, screen, driver.move, mode);

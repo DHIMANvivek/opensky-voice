@@ -46,6 +46,14 @@ function signature({ action, x, y, dy, text }, item) {
 const stale = () => {
   throw Error("Paused · The target changed. Ask again.");
 };
+// The place to click looks different, for example because a page has finished
+// loading. Nothing was clicked, so the model can look again and carry on.
+class Moved extends Error {
+  constructor() {
+    super("Paused · The target changed. Ask again.");
+    this.name = "Moved";
+  }
+}
 
 class Guard {
   constructor({
@@ -77,10 +85,33 @@ class Guard {
     this.controller = new AbortController();
     this.access.close();
     this.observation = this.retry = this.cached = this.attempt = null;
+    this.moved = null;
     this.unverified = false;
   }
   get signal() {
     return this.controller.signal;
+  }
+  // Whether the place to click still looks as it did in the model's picture.
+  // Videos and thumbnails never stop changing. When the model has looked again
+  // and picks the same place in the same window, trust that.
+  async unchanged(frame, step) {
+    const { signal } = this;
+    const now = await this.read();
+    signal.throwIfAborted();
+    if (this.patchMatches(frame, now, step)) return;
+    if (!now || !this.window || this.asks() || !step.action.includes("click"))
+      stale();
+    const window = await this.window();
+    signal.throwIfAborted();
+    const { moved } = this;
+    if (
+      window &&
+      moved?.window === window &&
+      Math.hypot(step.x - moved.x, step.y - moved.y) <= 40
+    )
+      return;
+    this.moved = { window, x: step.x, y: step.y };
+    throw new Moved();
   }
   map() {
     const bounds = this.bounds();
@@ -160,13 +191,10 @@ class Guard {
     if (window) {
       if ((await this.window()) !== window) stale();
       signal.throwIfAborted();
-    } else {
-      const now = await this.read();
-      signal.throwIfAborted();
-      if (!this.patchMatches(frame, now, step)) stale();
-    }
+    } else await this.unchanged(frame, step);
+    const front = click && this.window ? await this.window() : null;
     await check();
-    if (!item) return { frame };
+    if (!item) return { frame, front };
     if (centerButton(step, item)) {
       // Native activation can await a slow app. Preserve takeover while it runs.
       let paused;
@@ -197,12 +225,20 @@ class Guard {
         );
       return { pressed: true };
     }
-    return { frame, target: item.target };
+    return { frame, front, target: item.target };
   }
-  async recheck({ target, frame }, step) {
+  async recheck({ target, frame, front }, step) {
     const { signal } = this;
     if (target && !(await this.access.run("matches", target))) stale();
     signal.throwIfAborted();
+    // The pointer is there by now, and pages light up or play what is under it.
+    // It looked right a moment ago, so only the window still has to be the same.
+    if (front && !this.asks()) {
+      const window = await this.window();
+      signal.throwIfAborted();
+      if (window !== front) throw new Moved();
+      return;
+    }
     const now = await this.read();
     signal.throwIfAborted();
     if (!this.patchMatches(frame, now, step)) stale();
@@ -240,4 +276,4 @@ class Guard {
       : changed;
   }
 }
-module.exports = { Guard, needsReview, mutates };
+module.exports = { Guard, Moved, needsReview, mutates };

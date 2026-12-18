@@ -432,7 +432,7 @@ class Subscription {
             contentItems: [
               {
                 type: "inputText",
-                text: `No actions ran. ${rejected}. Send at most ${maxSteps} actions including waits, then inspect the screen before continuing. Shortcuts need a key such as enter, tab or a letter; meta, ctrl, alt and shift can't be pressed alone. Apps need a listed name.`,
+                text: `No actions ran. ${rejected}. Send at most ${maxSteps} actions including waits, then inspect the screen before continuing. Shortcuts need a key such as enter, tab or a letter; meta, ctrl, alt and shift can't be pressed alone. Apps need a listed name, and one that is not installed can't be opened: open terminal and install it, or use something else.`,
               },
             ],
           },
@@ -457,7 +457,11 @@ class Subscription {
         if (steps.length || !skipped) result = await this.act(validate(steps));
       } catch (e) {
         if (this.current !== active) return;
-        throw e;
+        // A missing app is something the AI can work around once, by
+        // installing it or using another; it shouldn't end the whole request.
+        if (!/^Could not open /.test(e.message) || active.openFailed) throw e;
+        active.openFailed = true;
+        skipped = `${e.message} The actions after it did not run. Open terminal and install it, or do it another way.`;
       }
       if (this.current !== active) return;
       this.arm();

@@ -35,8 +35,16 @@ const linuxApp = (name, platform = process.platform) => {
   if (platform !== "linux") return;
   return name === "terminal" ? { name } : findApp(name);
 };
+// On Hyprland a built-in name only counts when its program is installed, so
+// the AI never picks one that can't open, like a camera app that isn't there.
+const missing = (name, platform = process.platform) =>
+  hyprland &&
+  platform === "linux" &&
+  Object.hasOwn(programs, name) &&
+  !ready(name) &&
+  !findApp(name);
 const allNames = () => [
-  ...appNames,
+  ...appNames.filter((name) => !missing(name)),
   ...(process.platform === "linux" ? ["terminal", ...installed().keys()] : []),
 ];
 // Every desktop driver accepts these chords.
@@ -256,6 +264,8 @@ function validate(steps) {
       !linuxApp(s.text)
     )
       throw Error("Unsupported app");
+    if (a === "open" && !spokenSteps.has(s) && missing(s.text))
+      throw Error(s.text + " is not installed");
     if (a === "press" && !chordOnly.test(s.text.trim()))
       throw Error("Unsupported shortcut");
     if (a === "scroll" && (!Number.isInteger(s.dy) || Math.abs(s.dy) > 3000))

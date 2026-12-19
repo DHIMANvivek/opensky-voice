@@ -315,3 +315,22 @@ test("without the key, an unsure sentence is asked about after the pause", async
   await talk.finished();
   assert.deepEqual(events, ["start", "end", "doubt open my chrome"]);
 });
+test("a key press dropped as a shortcut leaves an earlier request running", async () => {
+  let resolve;
+  const { talk, events, speak } = setup({
+    recognize: () => new Promise((done) => (resolve = done)),
+  });
+  talk.down();
+  await wait(40);
+  speak(50);
+  talk.up();
+  const first = talk.finished();
+  await wait(5);
+  // Option + arrow while the first request is being written down.
+  talk.down();
+  talk.drop();
+  assert.equal(talk.now, null);
+  resolve({ text: "open my notes", start: 0 });
+  await first;
+  assert.deepEqual(events, ["start", "end", "submit open my notes"]);
+});

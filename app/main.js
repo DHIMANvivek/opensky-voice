@@ -52,7 +52,8 @@ const { Updates } = require("./updates");
 const { permissions, requestMicrophone } = require("./permissions");
 const { compact, BarBounds } = require("./bar-bounds");
 const { BarHome } = require("./bar-home");
-const { microphones } = require("./microphone");
+const { microphones, macMicrophones } = require("./microphone");
+const { watchTalk: watchMacTalk, talkKeyFor } = require("./mac-keys");
 const mail = require("./mail");
 const { strokes } = require("./pointer");
 const {
@@ -157,6 +158,11 @@ const driver = linux ? require("./linux").linux() : require("./native");
 // actual input and capture, including native Wayland clients.
 if (driver.hypr) app.commandLine.appendSwitch("ozone-platform", "x11");
 const mac = process.platform === "darwin";
+// Hold a key to talk: Left Alt on Hyprland, right Option on a Mac unless
+// preferences.json names another key (see docs/mac.md).
+const talkable = !!driver.hypr || mac;
+const talkKeyName = () =>
+  mac ? talkKeyFor(config.talkKey).name : driver.hypr ? "Alt" : "";
 let bar,
   overlay,
   tray,
@@ -308,6 +314,8 @@ function settings() {
     onboarded: !!config.onboarded,
     platform: process.platform,
     hypr: !!driver.hypr,
+    talk: talkable,
+    talkKey: talkKeyName(),
     permissions: permissionState(),
   };
 }
@@ -1286,8 +1294,13 @@ ipcMain.on("audio", (_, bytes) => {
   else if (voice && !reviewing()) live?.audio(bytes);
 });
 ipcMain.on("cover", (_, bytes) => talk.cover(bytes));
-ipcMain.handle("microphones", () =>
-  linux ? microphones(runFile) : { names: [], headset: null },
+// On a Mac the names the bar can see already say how each one is connected.
+ipcMain.handle("microphones", (_, labels) =>
+  linux
+    ? microphones(runFile)
+    : mac
+      ? macMicrophones(labels)
+      : { names: [], headset: null },
 );
 ipcMain.handle("voice", async (_, automatic = false) => {
   const requested = epoch;
@@ -1382,8 +1395,7 @@ function replied(message, checking) {
     live = null;
     warm();
   }
-  if (!driver.hypr || !byVoice || voice || showingSettings || reviewing())
-    return;
+  if (!talkable || !byVoice || voice || showingSettings || reviewing()) return;
   if (!asks(message) || bar.isDestroyed() || !bar.isVisible()) return;
   question = message;
   setContext(message);
@@ -1412,7 +1424,9 @@ function setContext(asked = "") {
     })
     .catch(() => {});
 }
-// Hold Alt, or the microphone button, and speak. Letting go sends it.
+// Hold the talk key, or the microphone button, and speak. Letting go sends it.
+const sayAgain = () =>
+  `I didn’t catch that. Hold ${talkKeyName()} and say it again.`;
 const talk = new Talk({
   early() {
     ui("ear", true);
@@ -1450,9 +1464,12 @@ const talk = new Talk({
   },
   nothing(seconds, unclear) {
     ui("partial", "");
-    if (unclear)
-      return finish("I didn’t catch that. Hold Alt and say it again.");
-    finish(seconds < 1.5 ? "" : "I didn’t hear anything. Hold Alt and speak.");
+    if (unclear) return finish(sayAgain());
+    finish(
+      seconds < 1.5
+        ? ""
+        : `I didn’t hear anything. Hold ${talkKeyName()} and speak.`,
+    );
   },
   quiet() {
     ui("reset");
@@ -1465,7 +1482,7 @@ const talk = new Talk({
     byVoice = true;
     if (doubted) {
       doubted = "";
-      return finish("I didn’t catch that. Hold Alt and say it again.");
+      return finish(sayAgain());
     }
     doubted = text;
     replied(`Did you say “${text}”?`, true);
@@ -1487,8 +1504,8 @@ const talk = new Talk({
   },
   fail: (e) => stop(e.message),
 });
-// A tap on the same key opens the bar. Hyprland reports it after the release,
-// and only when no other key was used with it.
+// A tap on the same key opens the bar. It is reported after the release, and
+// only when no other key was used with it.
 let tapped = false;
 function talkTap() {
   if (tapped && !busy && !bar.isDestroyed() && !bar.isVisible()) show();
@@ -1501,7 +1518,53 @@ function talkKey(down) {
   }
   if (voice || reviewing() || !config.onboarded) return;
   if (!bar || bar.isDestroyed()) return;
+  if (mac && micBlocked()) return;
   talk.down();
+}
+// The key was part of a shortcut, such as Option + arrow. Nothing was said.
+function talkCancel() {
+  tapped = false;
+  const now = talk.now;
+  if (!now || now.ending) return;
+  talk.drop();
+  if (now.waiting) return ui("ear", false);
+  ui("reset");
+  status("");
+}
+// macOS asks once. Until it is allowed, the key and the button say how.
+let askingMic = false;
+function micBlocked() {
+  if (systemPreferences.getMediaAccessStatus("microphone") === "granted")
+    return false;
+  if (askingMic) return true;
+  askingMic = true;
+  if (!bar.isVisible()) visibility.reveal();
+  requestMicrophone(systemPreferences, openMicrophone)
+    .then(() => status(`Microphone ready. Hold ${talkKeyName()} and speak.`))
+    .catch((e) => stop(e.message))
+    .finally(() => (askingMic = false));
+  return true;
+}
+function watchMacKey() {
+  let ignored = false;
+  try {
+    return watchMacTalk(
+      {
+        onKey(down) {
+          // Aviator's own key presses, such as Option + Tab, are not the person.
+          if (down) ignored = executing === epoch;
+          if (!ignored) talkKey(down);
+        },
+        onTap: () => !ignored && talkTap(),
+        onCancel: () => !ignored && talkCancel(),
+      },
+      { key: config.talkKey },
+    );
+  } catch (e) {
+    // The microphone button still works.
+    console.warn("Hold to talk is unavailable:", e.message);
+    return null;
+  }
 }
 // The button works like the key while it is held. A click listens without
 // holding, and sends after a pause or the next click.
@@ -1693,6 +1756,7 @@ else
       home.rule().catch(() => {});
     }
     if (driver.hypr) stopTalkWatch = driver.watchTalk(talkKey, talkTap);
+    else if (mac) stopTalkWatch = watchMacKey();
     if (process.platform === "win32")
       stopActiveWatch = watchActiveWindow(bar, () => {
         previous = driver.active();

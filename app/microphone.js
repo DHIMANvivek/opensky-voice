@@ -31,4 +31,22 @@ async function microphones(exec) {
     return { names: [], headset: null };
   }
 }
-module.exports = { microphones, rank };
+// On a Mac, Chromium ends each name with how the microphone is connected, such
+// as "AirPods Pro (Bluetooth)" or "MacBook Pro Microphone (Built-in)".
+function macMicrophones(labels) {
+  const order = (label) =>
+    / \(Bluetooth(?: LE)?\)$/.test(label)
+      ? 0
+      : / \(Built-in\)$/.test(label)
+        ? 1
+        : 2;
+  const names = [
+    ...new Set(
+      (Array.isArray(labels) ? labels : [])
+        .slice(0, 64)
+        .filter((label) => typeof label === "string" && order(label) < 2),
+    ),
+  ].sort((a, b) => order(a) - order(b));
+  return { names, headset: order(names[0]) === 0 ? names[0] : null };
+}
+module.exports = { microphones, rank, macMicrophones };

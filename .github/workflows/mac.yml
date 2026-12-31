@@ -24,6 +24,10 @@ jobs:
       - run: npm test
       - run: npm run check:mac
       - run: npm run dist:mac
+        env:
+          # electron-builder skips signing in pull requests to keep certificates
+          # away from them. This build signs for this runner only and uses none.
+          CSC_FOR_PULL_REQUEST: true
       - name: Check the app's signature and start it
         run: |
           app=$(ls -d dist/mac*/Opensky.app | head -n 1)

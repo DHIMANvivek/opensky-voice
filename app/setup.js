@@ -37,8 +37,7 @@ const descriptions = {
 };
 const localProviders = ["studio", "minicpm", "ollama"];
 let localSpeech = false;
-let prefs,
-  page,
+let page,
   generation = 0,
   choices = [],
   remove = false,

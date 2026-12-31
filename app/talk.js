@@ -231,6 +231,11 @@ class Talk {
   cancel() {
     this.request?.abort();
     this.request = null;
+    this.drop();
+  }
+  // Forget the key press in progress, as if it never happened. A request that
+  // is already being written down goes on.
+  drop() {
     if (!this.now) return;
     clearTimeout(this.now.timer);
     clearTimeout(this.now.silence);

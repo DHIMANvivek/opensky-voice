@@ -1,6 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
 const defaultPrompt = input.placeholder;
+// The settings. setup.js loads them but runs after this file, so they are
+// declared here: a message that arrives in between finds them empty.
+let prefs;
 let wording;
 let spoken = "";
 let hint = defaultPrompt;
@@ -15,8 +18,8 @@ function applyLanguage(settings) {
   hint =
     entry?.examples && entry.id !== "en"
       ? "“" + entry.examples[0] + "”"
-      : prefs?.hypr
-        ? "Click the mic or hold Alt…"
+      : prefs?.talk
+        ? `Click the mic or hold ${prefs.talkKey}…`
         : tr(defaultPrompt);
   preview(spoken);
   refresh();
@@ -163,8 +166,8 @@ function refresh() {
       ? talking
         ? "Click to send now"
         : tr("End voice")
-      : prefs?.hypr
-        ? "Click and speak, or hold Alt"
+      : prefs?.talk
+        ? `Click and speak, or hold ${prefs.talkKey}`
         : tr("Start voice");
   $("go").setAttribute("aria-label", $("go").title);
   $("stop").hidden = !busy && !voice;
@@ -306,11 +309,15 @@ function hear(buffer) {
 let headsetName = null;
 let prompting = "";
 async function micChoices() {
-  const { names, headset } = await sky.invoke("microphones");
-  headsetName = headset;
   const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
     (d) => d.kind === "audioinput" && d.deviceId !== "default",
   );
+  // A Mac's names say how each one is connected. Linux asks PulseAudio.
+  const { names, headset } = await sky.invoke(
+    "microphones",
+    devices.map((d) => d.label),
+  );
+  headsetName = headset;
   return names
     .map((name) => devices.find((d) => d.label === name)?.deviceId)
     .filter(Boolean);
@@ -374,11 +381,11 @@ async function changeMic(lost = false) {
 // down. This reads their names only and never opens one.
 let knownMics = [];
 const findMics = async () => {
-  if (prefs?.hypr && !voice) knownMics = await micChoices().catch(() => []);
+  if (prefs?.talk && !voice) knownMics = await micChoices().catch(() => []);
 };
 setInterval(findMics, 15000);
 setTimeout(findMics, 1500);
-setTimeout(() => prefs?.hypr && prepareSound(), 2000);
+setTimeout(() => prefs?.talk && prepareSound(), 2000);
 // Electron doesn't report Bluetooth changes on Linux, so look while listening.
 setInterval(() => {
   if (voice && !changing) changeMic();
@@ -555,7 +562,7 @@ function endTalk() {
 }
 let pressed = 0;
 $("go").onpointerdown = (e) => {
-  if (!prefs?.hypr || !prefs.onboarded || e.button || input.value.trim())
+  if (!prefs?.talk || !prefs.onboarded || e.button || input.value.trim())
     return;
   if (voice && !talking) return;
   pressed = performance.now();
@@ -575,7 +582,7 @@ $("command").onsubmit = async (e) => {
     sky.send("command", input.value);
     input.value = "";
     refresh();
-  } else if (prefs?.hypr && prefs.onboarded && !voice) return;
+  } else if (prefs?.talk && prefs.onboarded && !voice) return;
   else if (talking) return;
   else if (voice) sky.send("stop");
   else await beginVoice();

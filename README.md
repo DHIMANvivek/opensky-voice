@@ -1,4 +1,4 @@
-> **Aviator** is a personal edition of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT), with hold-to-talk for Hyprland, its own logo and a green theme. The command is still `opensky`.
+> **Aviator** is a personal edition of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT), with hold-to-talk for Hyprland and macOS, its own logo and a green theme. The command is still `opensky`. On a Mac, hold right Option to talk: see the [Mac guide](docs/mac.md).
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/banner.png" width="100%" alt="Opensky — Your desktop, by voice or text."></a>
@@ -65,6 +65,8 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 We signed the Mac and Windows downloads. Apple notarized the Mac app and disk image.
 
 **Using voice on Mac?** Use the current Mac download. Open **Settings → Permissions → Microphone** and click **Allow**. If the button says **Settings**, enable Opensky in **Privacy & Security → Microphone**, then quit and reopen the app. Choose a model marked **Voice** or **Live audio + video** in **Connection**.
+
+**Using this version on a Mac?** Follow the [Mac guide](docs/mac.md) to run it from source or build the app, and to start local Whisper for hold to talk.
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
 

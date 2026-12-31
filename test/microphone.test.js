@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { microphones, rank } = require("../app/microphone");
+const { microphones, rank, macMicrophones } = require("../app/microphone");
 const source = (name, description, bus, port, kind) => ({
   name,
   description,
@@ -38,4 +38,30 @@ test("without PulseAudio tools the default microphone is used", async () => {
     names: ["Buds", "Built-in"],
     headset: "Buds",
   });
+});
+test("on a Mac, AirPods come before the built-in microphone", () => {
+  assert.deepEqual(
+    macMicrophones([
+      "MacBook Pro Microphone (Built-in)",
+      "Studio Display Microphone (USB)",
+      "AirPods Pro (Bluetooth)",
+    ]),
+    {
+      names: ["AirPods Pro (Bluetooth)", "MacBook Pro Microphone (Built-in)"],
+      headset: "AirPods Pro (Bluetooth)",
+    },
+  );
+});
+test("on a Mac without a headset, the built-in microphone is used", () => {
+  assert.deepEqual(
+    macMicrophones([
+      "MacBook Air Microphone (Built-in)",
+      "MacBook Air Microphone (Built-in)",
+    ]),
+    { names: ["MacBook Air Microphone (Built-in)"], headset: null },
+  );
+});
+test("on a Mac, unknown names leave the choice to macOS", () => {
+  for (const labels of [[], [""], ["Microphone"], undefined, "x", [42]])
+    assert.deepEqual(macMicrophones(labels), { names: [], headset: null });
 });

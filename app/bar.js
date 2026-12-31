@@ -1,6 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
 const defaultPrompt = input.placeholder;
+// The settings. setup.js loads them but runs after this file, so they are
+// declared here: a message that arrives in between finds them empty.
+let prefs;
 let wording;
 let spoken = "";
 let hint = defaultPrompt;

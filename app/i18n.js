@@ -169,8 +169,8 @@ const korean = {
   "How should Aviator work with you?": "Aviator가 어떻게 작업하면 좋을까요?",
   "Slower mouse movement": "마우스를 천천히 움직이기",
   "Ask before clicking and typing": "클릭과 입력 전에 확인",
-  "When off, the AI clicks, types and presses keys without asking. Move the mouse to stop it.":
-    "끄면 AI가 묻지 않고 클릭하고 입력합니다. 멈추려면 마우스를 움직이세요.",
+  "When off, the AI clicks, types and presses keys without asking. Press Esc to stop it.":
+    "끄면 AI가 묻지 않고 클릭하고 입력합니다. 멈추려면 Esc를 누르세요.",
   "While working, Aviator moves to the tray. Use the shortcut to bring it back, or choose Stop from the tray.":
     "작업 중에는 Aviator가 트레이로 이동합니다. 단축키로 다시 열거나 트레이에서 ‘중지’를 선택하세요.",
   "Local commands & shortcuts": "로컬 명령 및 단축키",

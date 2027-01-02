@@ -184,7 +184,17 @@ const certainty = (segments) =>
     : 0;
 // The words, and at how many seconds into the recording they begin and end.
 // `context` is what the words are probably about. It only goes to the local server.
-async function recognize(wav, request, signal, language, home, context) {
+// `quick` halves the time for a short sentence: Whisper always reads 30 seconds,
+// and the rest would be silence.
+async function recognize(
+  wav,
+  request,
+  signal,
+  language,
+  home,
+  context,
+  quick = false,
+) {
   const token = whisperLanguage(language);
   if (!token)
     throw Error(
@@ -200,6 +210,8 @@ async function recognize(wav, request, signal, language, home, context) {
   form.append("temperature", "0");
   form.append("language", token);
   form.append("translate", "false");
+  // 50 steps a second. Base64 of 16 kHz PCM16 is 42.7 kB a second.
+  if (quick && wav.length < 13 * 42667) form.append("audio_ctx", "768");
   // Whisper's own settings for what counts as speech drop a voice that is not
   // much louder than the room, and cut words at their edges. Whisper then
   // guesses the missing half.
@@ -227,7 +239,7 @@ async function recognize(wav, request, signal, language, home, context) {
   const { text } = reply;
   if (typeof text !== "string") throw Error("Missing local transcript.");
   if (token === "auto" && misheard(reply, home))
-    return recognize(wav, request, signal, home, undefined, context);
+    return recognize(wav, request, signal, home, undefined, context, quick);
   const nothing = { text: "", start: Infinity };
   if (silent(reply.segments)) return nothing;
   const trimmed = text

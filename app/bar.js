@@ -7,9 +7,21 @@ let prefs;
 let wording;
 let spoken = "";
 let hint = defaultPrompt;
+// A click on the microphone keeps it on until the next one (Mac). While sound
+// is playing or Aviator is working, requests begin with its name.
+let staying = false,
+  sound = false;
 function preview(text) {
   spoken = text;
-  input.placeholder = spoken || hint;
+  input.placeholder =
+    spoken ||
+    (!staying
+      ? hint
+      : busy
+        ? "Say “stop” or “Aviator, …”"
+        : sound
+          ? "Say “Aviator, …”"
+          : "Listening. Just speak…");
 }
 function applyLanguage(settings) {
   const entry = settings.languages.find((l) => l.id === settings.language);
@@ -68,12 +80,13 @@ let awake = false,
 function syncSize() {
   const small =
     !!prefs?.onboarded &&
-    !voice &&
+    (!voice || staying) &&
     $("settings").hidden &&
     !document.querySelector(".picker") &&
     // Folded with a click on the logo: whatever was there waits inside.
     (folded ||
       (!awake &&
+        !voice &&
         !busy &&
         !input.value &&
         $("response").hidden &&
@@ -141,9 +154,11 @@ new MutationObserver(syncSize).observe(panel, {
 let fading;
 function fade() {
   clearTimeout(fading);
-  if (busy || voice || !answered || answered.length > 120) return;
+  const talks = voice && !staying;
+  if (busy || talks || !answered || answered.length > 120) return;
   fading = setTimeout(() => {
-    if (busy || voice || hovering || awake || folded) return fade();
+    if (busy || (voice && !staying) || hovering || awake || folded)
+      return fade();
     $("dismiss").click();
   }, 30000);
 }
@@ -163,23 +178,28 @@ function refresh() {
   $("go").title = text
     ? tr("Run command")
     : voice
-      ? talking
-        ? "Click to send now"
-        : tr("End voice")
+      ? staying
+        ? "The microphone is on. Click to turn it off"
+        : talking
+          ? "Click to send now"
+          : tr("End voice")
       : prefs?.talk
         ? `Click and speak, or hold ${prefs.talkKey}`
         : tr("Start voice");
   $("go").setAttribute("aria-label", $("go").title);
-  $("stop").hidden = !busy && !voice;
-  $("state").textContent = voice
-    ? talking && !hearing
-      ? "Starting mic…"
-      : prefs?.liveModels?.[prefs.provider] || prefs?.provider === "minicpm"
-        ? tr("Sharing mic + screen")
-        : wording?.listening || tr("Listening")
-    : busy
-      ? wording?.working || tr("Working")
-      : "";
+  $("stop").hidden = !busy && (!voice || staying);
+  $("state").textContent =
+    voice && !(staying && busy)
+      ? talking && !hearing
+        ? "Starting mic…"
+        : !staying &&
+            (prefs?.liveModels?.[prefs.provider] ||
+              prefs?.provider === "minicpm")
+          ? tr("Sharing mic + screen")
+          : wording?.listening || tr("Listening")
+      : busy
+        ? wording?.working || tr("Working")
+        : "";
   $("identity").classList.toggle("listening", voice);
   syncResponse();
   syncSize();
@@ -280,6 +300,7 @@ function release() {
 }
 function reset() {
   release();
+  staying = false;
   closeEar();
   context?.close().catch(() => {});
   context = null;
@@ -372,7 +393,10 @@ async function changeMic(lost = false) {
     listenTo(mic);
     before.getTracks().forEach((t) => t.stop());
   } catch {
-    if (v === version && lost) sky.send("stop");
+    if (v === version && lost)
+      staying
+        ? sky.send("talkFailed", "The microphone was disconnected.")
+        : sky.send("stop");
   } finally {
     changing = false;
   }
@@ -482,7 +506,7 @@ function openEar() {
   mine.opened.catch(() => {});
 }
 function closeEar() {
-  if (!ear) return;
+  if (!ear || staying) return;
   ear.alive = false;
   ear.mic?.getTracks().forEach((t) => t.stop());
   if (ear.sound !== context) ear.sound?.close().catch(() => {});
@@ -499,24 +523,25 @@ async function record(rate, v) {
 }
 // Hold to talk: the microphone is open only while the key or button is down.
 let talking = false;
-async function startTalk(answering = false) {
+async function startTalk(answering = false, stay = false) {
   if (voice || talking) return;
-  const v = version;
   talking = voice = true;
+  staying = stay;
   preview((prompting = "Starting mic…"));
-  if (!answering) said("");
+  if (!answering && !stay) said("");
   refresh();
+  openEar();
+  const mine = ear;
   try {
-    openEar();
-    const mine = ear;
     changing = true;
     await mine.opened;
-    if (v !== version || !mine.alive) return;
+    if (!mine.alive) return;
     context = mine.sound;
     const ready = (text) => {
       hearing = true;
       refresh();
-      if (!spoken || spoken === prompting) preview((prompting = text));
+      if (!spoken || spoken === prompting)
+        preview((prompting = stay ? "" : text));
     };
     if (!mine.headset) {
       useMic(mine.mic);
@@ -524,28 +549,30 @@ async function startTalk(answering = false) {
     }
     if ((cover = mine.mic)) ready("Speak now…");
     const mic = await openMic([mine.headset]);
-    if (v !== version) return mic.getTracks().forEach((t) => t.stop());
+    if (!mine.alive) return mic.getTracks().forEach((t) => t.stop());
     useMic(mic);
     // A headset that never starts leaves everything to the built-in microphone.
-    if (!(await whenReady(mic, v)) || v !== version) return;
+    if (!(await whenReady(mic, () => mine.alive)) || !mine.alive) return;
     listenWith(context, () => mine.alive);
     listenTo(mic);
     ready("Speak now · " + mic.getAudioTracks()[0].label);
+    // For one request it goes on listening too. All day, one is enough.
+    if (stay) cover?.getTracks().forEach((t) => t.stop());
   } catch (e) {
-    if (v === version) sky.send("talkFailed", e.message);
+    if (mine.alive) sky.send("talkFailed", e.message);
   } finally {
     changing = false;
   }
 }
 // A Bluetooth headset is silent for a second or more while it leaves music mode.
-async function whenReady(mic, v) {
+async function whenReady(mic, wanted) {
   const probe = context.createAnalyser();
   const input = context.createMediaStreamSource(mic);
   input.connect(probe);
   const samples = new Float32Array(probe.fftSize);
   const began = performance.now();
   let alive = 0;
-  while (v === version && alive < 4 && performance.now() - began < 4000) {
+  while (wanted() && alive < 4 && performance.now() - began < 4000) {
     await new Promise((resolve) => setTimeout(resolve, 40));
     probe.getFloatTimeDomainData(samples);
     alive = samples.some((n) => Math.abs(n) > 1e-6) ? alive + 1 : 0;
@@ -555,6 +582,8 @@ async function whenReady(mic, v) {
 }
 function endTalk() {
   if (!talking) return;
+  // The key was held while the microphone stays on.
+  if (staying) return sky.send("talkDone");
   const words = spoken === prompting ? "" : spoken;
   reset();
   preview(words);
@@ -714,6 +743,26 @@ sky.on("ui", async (name, data) => {
       if (data) startTalk(data === "answer");
       else endTalk();
       break;
+    case "mic":
+      if (data) startTalk(false, true);
+      else if (staying) {
+        const working = busy;
+        reset();
+        busy = working;
+        refresh();
+      }
+      break;
+    case "sound":
+      sound = data;
+      preview(spoken);
+      break;
+    case "pause":
+      // The request has ended. The microphone goes on.
+      release();
+      busy = false;
+      preview("");
+      refresh();
+      break;
     case "said":
       said(data);
       break;
@@ -724,6 +773,7 @@ sky.on("ui", async (name, data) => {
       // Something to read again, or a new request.
       if (busy !== data) folded = false;
       busy = data;
+      if (staying) preview("");
       refresh();
       // While it is written the end is in view. Read it from the beginning.
       if (!busy) $("answer").scrollTop = 0;

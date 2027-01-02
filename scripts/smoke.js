@@ -113,7 +113,7 @@ app
     );
     assert.equal(
       await run('$("pointerMode").value'),
-      process.platform === "win32" ? "standard" : "sensitive",
+      process.platform === "win32" ? "standard" : "ignore",
     );
     await run(
       '$("pointerMode").value="controller"; $("pointerMode").onchange()',
@@ -418,6 +418,46 @@ app
     );
     await run("wake()");
     await check("innerWidth === 400 && innerHeight <= 80");
+    // The bar moves without the system's drag area, which would swallow clicks.
+    if (process.platform !== "linux") {
+      assert.equal(
+        await run('getComputedStyle($("command")).webkitAppRegion'),
+        "no-drag",
+      );
+      const logo = await run(
+        `(({ x, y, width, height }) => ({
+          x: Math.round(x + width / 2),
+          y: Math.round(y + height / 2),
+        }))($("command").querySelector("img").getBoundingClientRect())`,
+      );
+      const press = { ...logo, button: "left", clickCount: 1 };
+      bar.webContents.sendInputEvent({ type: "mouseDown", ...press });
+      bar.webContents.sendInputEvent({ type: "mouseUp", ...press });
+      await check("innerWidth === 100");
+      await run("wake()");
+      await check("innerWidth === 400 && innerHeight <= 80");
+      const { screen } = require("electron");
+      const where = screen.getCursorScreenPoint;
+      const before = bar.getBounds();
+      try {
+        screen.getCursorScreenPoint = () => ({ x: 500, y: 300 });
+        await run('sky.send("drag","start")');
+        screen.getCursorScreenPoint = () => ({ x: 501, y: 301 });
+        await run('sky.send("drag","move")');
+        await wait(50);
+        assert.deepEqual(bar.getBounds(), before);
+        screen.getCursorScreenPoint = () => ({ x: 460, y: 340 });
+        await run('sky.send("drag","end")');
+        await wait(100);
+      } finally {
+        screen.getCursorScreenPoint = where;
+      }
+      const { x, y } = bar.getBounds();
+      assert(
+        Math.abs(x - before.x + 40) <= 2 && Math.abs(y - before.y - 40) <= 2,
+      );
+      console.log("Logo click and dragging passed");
+    }
     await run('$("gear").click()');
     await check('innerWidth === 520 && !$("settings").hidden');
     await run('$("back").click()');

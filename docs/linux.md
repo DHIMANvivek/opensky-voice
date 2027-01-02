@@ -30,8 +30,8 @@ Check that the exact filename you downloaded shows `OK`. Choose one installation
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Aviator-0.8.0-linux-x64.AppImage
-./Aviator-0.8.0-linux-x64.AppImage
+chmod +x Aviator-0.8.1-linux-x64.AppImage
+./Aviator-0.8.1-linux-x64.AppImage
 ```
 
 Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. Opensky asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
@@ -42,8 +42,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Aviator-0.8.0-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Aviator-0.8.0-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Aviator-0.8.1-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Aviator-0.8.1-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 

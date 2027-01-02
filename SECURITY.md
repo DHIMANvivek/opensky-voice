@@ -56,6 +56,8 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 **Listen automatically on launch** is optional. If you turn it on, the microphone starts when Opensky opens. With Gemini Live or MiniCPM Live, screen sharing starts too. Turn it off under **Settings → Permissions** to prevent this on the next launch. Switching providers clears the option by default.
 
+On a Mac, a click on the microphone keeps it on until you turn it off. Whisper on your computer turns what it hears into text. The sound goes nowhere else, but each sentence that counts as a request goes to the AI you chose, with a picture of your screen. That can also be something you said to another person. While a video or music plays, or while Aviator works, only sentences that begin with “Aviator” count. To know whether something is playing, Aviator asks macOS once a second which programs use the speakers, never what they play. Nothing is heard while the Mac is locked or Settings is open.
+
 ## Dependency checks
 
 Run `npm ci` and `npm run audit:deps` from a clean checkout. The [release workflow](.github/workflows/release.yml) runs the same checks on macOS, Windows and Linux before it builds a download. It checks the package registry and SHA-512 integrity fields in the lockfile, inspects installed dependencies, runs [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) including build tools and verifies registry signatures and available attestations. A moderate or higher advisory fails the check. Use `npm audit --omit=dev` to see production packages separately. Electron itself is a development dependency, so check both.

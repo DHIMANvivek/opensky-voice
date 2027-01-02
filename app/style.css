@@ -54,8 +54,8 @@ main:has(#settings[hidden]) {
   padding: 9px 10px 9px 13px;
   -webkit-app-region: drag;
 }
-.hyprland #command,
-.hyprland header {
+.movable #command,
+.movable header {
   -webkit-app-region: no-drag;
   cursor: grab;
   touch-action: none;

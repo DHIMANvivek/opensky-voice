@@ -28,6 +28,7 @@ class Speech {
     this.levels = Array(50).fill(60);
     this.peak = 0;
     this.pauseBlocks = 18;
+    this.longest = 1500;
     this.prepare = prepare;
     this.start = start;
     this.submit = submit;
@@ -140,7 +141,7 @@ class Speech {
           this.pending = { controller, result };
         }
       }
-      if (this.quiet >= this.pauseBlocks || this.parts.length >= 1500) {
+      if (this.quiet >= this.pauseBlocks || this.parts.length >= this.longest) {
         // The submitted turn now owns cancellation of the local request.
         const pending = this.pending;
         this.pending = null;

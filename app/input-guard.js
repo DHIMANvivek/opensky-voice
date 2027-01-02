@@ -1,5 +1,5 @@
 // Distances use the logical screen coordinates reported by the desktop.
-// "ignore" lets the person keep using the mouse. Opensky then aims again just
+// "ignore" lets the person keep using the mouse. Aviator then aims again just
 // before every click instead of pausing.
 const limits = {
   ignore: Infinity,
@@ -9,8 +9,7 @@ const limits = {
 };
 function pointerMode(value, platform = process.platform) {
   if (typeof value === "string" && Object.hasOwn(limits, value)) return value;
-  if (platform === "linux") return "ignore";
-  return platform === "win32" ? "standard" : "sensitive";
+  return platform === "win32" ? "standard" : "ignore";
 }
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

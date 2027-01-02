@@ -1,4 +1,4 @@
-The first Aviator release with ready-made downloads. Say or type what you want, and Aviator clicks and types for you, with the AI you choose.
+Say or type what you want, and Aviator clicks and types for you, with the AI you choose.
 
 | Desktop | File |
 | --- | --- |
@@ -11,6 +11,15 @@ The first Aviator release with ready-made downloads. Say or type what you want, 
 - **Aviator clicks and types without asking.** To approve each step, turn on **Settings → Preferences → Ask before clicking and typing**.
 - **Mac and Windows warn you at the first start,** because Aviator has no paid certificate. Here is what to do on a [Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#or-download-it) and on [Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#1-install-it). Windows computers with Smart App Control turned on block it.
 - **The AI you choose receives pictures of your screen.** If it doesn’t answer, a backup gets the request instead. [What leaves your computer?](https://github.com/DHIMANvivek/opensky-voice/blob/main/SECURITY.md)
+
+**New in 0.8.1**
+
+- **No more “Paused · You took control” by itself on a Mac.** Aviator took its own typing for yours. You can also keep using the mouse now while it works; Esc and Stop still stop it.
+- **A click on the glasses opens and folds the bar** on Mac and Windows. Before, only the microphone reacted.
+- **On a Mac, the microphone stays on** until you click it again or say “stop listening”. While a video plays or Aviator works, begin with its name: “Aviator, pause the video.”
+- **Opened from the Dock,** Aviator hands the keyboard back to your app before it types.
+
+To update on a Mac, replace Aviator in Applications and open it. macOS asks for your permission once more, because the app isn’t signed: [what to do](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#or-download-it).
 
 **New in 0.8.0**
 

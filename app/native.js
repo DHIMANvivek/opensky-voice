@@ -71,8 +71,18 @@ function quartz() {
     post(0, e);
     release(e);
   };
+  // macOS counts the keys that Aviator presses like the person's own, a few
+  // milliseconds after they were sent.
+  let own = -Infinity;
+  const typed = (e) => {
+    emit(e);
+    own = performance.now();
+  };
   return {
-    typing: () => idle(1, 10) < 0.032,
+    typing(within = 32) {
+      const age = idle(1, 10) * 1000;
+      return age < within && performance.now() - age > own + 30;
+    },
     move: (p) => emit(mouse(null, 5, p, 0)),
     click(p, button, count) {
       const right = button === "right";
@@ -87,7 +97,7 @@ function quartz() {
     key(code, down, mask) {
       const e = keyboard(null, code, down);
       flags(e, mask);
-      emit(e);
+      typed(e);
     },
     type(value) {
       for (const chunk of value.match(/.{1,12}/gsu) || []) {
@@ -95,7 +105,7 @@ function quartz() {
           const e = keyboard(null, 0, down);
           flags(e, 0);
           unicode(e, chunk.length, Buffer.from(chunk, "utf16le"));
-          emit(e);
+          typed(e);
         }
       }
     },

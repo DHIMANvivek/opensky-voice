@@ -786,7 +786,7 @@ sky
   .invoke("settings")
   .then(async (saved) => {
     prefs = saved;
-    if (saved.hypr) dragThroughHyprland();
+    if (saved.hypr || saved.platform !== "linux") dragByHand();
     setUiLanguage(saved.locale);
     applyLanguage(saved);
     if (!saved.onboarded) {

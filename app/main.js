@@ -14,6 +14,7 @@ const {
   ClipboardItem,
   nativeImage,
   shell,
+  powerMonitor,
   Menu,
   Tray,
 } = require("electron");
@@ -61,6 +62,7 @@ const { BarHome } = require("./bar-home");
 const { microphones, macMicrophones } = require("./microphone");
 const macKeys = require("./mac-keys");
 const winKeys = require("./win-keys");
+const { watchSound } = require("./mac-sound");
 const mail = require("./mail");
 const { strokes } = require("./pointer");
 const {
@@ -70,6 +72,7 @@ const {
   unavailable,
 } = require("./fallback");
 const { Talk } = require("./talk");
+const { OpenMic, understand } = require("./open-mic");
 const runFile = require("node:util").promisify(
   require("node:child_process").execFile,
 );
@@ -283,7 +286,7 @@ const updates = new Updates({
   busy: () => busy || voice,
   beforeRestart: () => stop(),
   progress: (text) => {
-    tray?.setToolTip(text || (voice ? listeningTip() : "Aviator"));
+    tray?.setToolTip(text || (voice ? listeningTip() : idleTip()));
     ui("updateProgress", text);
   },
 });
@@ -440,15 +443,34 @@ async function release() {
   }
   bar.blur();
   if (previous) driver.focus?.(previous);
+  // Opened from the Dock, Aviator stays the active app without any window of
+  // its own in front, and macOS would send it the keys meant for another app.
+  if (mac && app.isActive()) {
+    app.hide();
+    bar.showInactive();
+  }
+}
+// On a Mac or Windows with "Ignore my mouse", only Esc and Stop interrupt. A
+// click on the bar, to fold it or to read, is no reason to pause either.
+const undisturbed = () =>
+  !linux && pointerMode(config.pointerMode) === "ignore";
+// Wait until the person has stopped typing, so the letters don't mix.
+async function handsOff(token) {
+  for (let i = 0; i < 100; i++) {
+    if (token !== epoch) return;
+    if (!driver.typing((await barTaken()) ? 1500 : 400)) break;
+    await delay(100);
+  }
+  if (!(await barTaken())) return;
+  await release();
+  await delay(35);
 }
 function watchEscape() {
   if (!globalShortcut.isRegistered("Escape"))
     globalShortcut.register("Escape", () => {
       const now = Date.now();
-      if (now - escapeTime < 1000) {
-        stop();
-        bar.hide();
-      } else {
+      if (now - escapeTime < 1000) hideBar();
+      else {
         stop();
         watchEscape();
         clearTimeout(escapeTimer);
@@ -483,12 +505,19 @@ function stop(message = "") {
   view = undefined;
   voice = busy = false;
   visibility?.restore();
-  tray?.setToolTip("Aviator");
+  tray?.setToolTip(idleTip());
   globalShortcut.unregister("Escape");
-  ui("reset");
+  ui(mic.on ? "pause" : "reset");
   status(message);
   if (driver.hypr) holdPointer(300);
 }
+// The person closed the bar. Nothing listens behind their back.
+function hideBar() {
+  micOff();
+  stop();
+  if (!bar.isDestroyed()) bar.hide();
+}
+const idleTip = () => (mic.on ? tr("Aviator · Listening") : "Aviator");
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
     ? tr("Aviator · Sharing screen and microphone")
@@ -501,7 +530,7 @@ function finish(message) {
     message = tr("No visible change. Check the result before continuing.");
   guard.reset();
   visibility?.restore();
-  tray?.setToolTip(voice ? listeningTip() : "Aviator");
+  tray?.setToolTip(voice ? listeningTip() : idleTip());
   disarm();
   busy = false;
   if (driver.hypr) holdPointer(300);
@@ -527,6 +556,7 @@ function disarm() {
 }
 function arm() {
   disarm();
+  if (undisturbed()) return;
   if (driver.hypr) driver.steady(true);
   const moved = watchMovement(config.pointerMode);
   let reading = false;
@@ -701,12 +731,18 @@ async function execute(steps, localOnly) {
   const mode = pointerMode(config.pointerMode);
   let last = await cursor(),
     result = "";
+  const calm = undisturbed();
   const check = async (reviewed = false) => {
+    if (calm) await handsOff(token);
     const current = await cursor();
     const taken = await barTaken();
     if (reviewed) last = current;
     if (token !== epoch) throw Error("Cancelled");
-    if (movedDuringAction(mode, last, current) || taken || driver.typing())
+    if (
+      movedDuringAction(mode, last, current) ||
+      taken ||
+      (!calm && driver.typing())
+    )
       throw Error("Paused · You took control");
     return current;
   };
@@ -1292,8 +1328,29 @@ ipcMain.on("resize", (event, height, settings, size) => {
     home?.settle(() => !bar.isDestroyed() && bar.isVisible()).catch(() => {});
   }
 });
+// Where the bar was taken hold of. A small movement is still a click.
+let held = null;
+function dragBar(phase) {
+  const at = screen.getCursorScreenPoint();
+  if (phase === "start") held = { at, bounds: bar.getBounds(), moving: false };
+  if (!held) return;
+  const x = at.x - held.at.x;
+  const y = at.y - held.at.y;
+  held.moving ||= Math.hypot(x, y) > 3;
+  if (held.moving) {
+    const { width, height } = bar.getBounds();
+    bar.setBounds({
+      x: held.bounds.x + x,
+      y: held.bounds.y + y,
+      width,
+      height,
+    });
+  }
+  if (phase === "end") held = null;
+}
 ipcMain.on("drag", (event, phase) => {
-  if (!home || bar.isDestroyed() || event.sender !== bar.webContents) return;
+  if (bar.isDestroyed() || event.sender !== bar.webContents) return;
+  if (!home) return dragBar(phase);
   // Crossing to another display moves focus, and the pointer with it.
   if (phase === "start") {
     opening++;
@@ -1304,15 +1361,20 @@ ipcMain.on("drag", (event, phase) => {
   if (phase === "end") home.end();
 });
 ipcMain.on("stop", () => stop());
-ipcMain.on("hide", () => {
-  stop();
-  if (!bar.isDestroyed()) bar.hide();
-});
+ipcMain.on("hide", hideBar);
+// Nobody is at a locked computer to give orders. In Settings and while a
+// question is on screen, the answer is a click.
+let locked = false;
+const listens = () => !locked && !showingSettings && !reviewing();
 ipcMain.on("audio", (_, bytes) => {
-  if (talk.active) talk.audio(bytes);
+  if (talk.active || (mic.on && talk.now)) talk.audio(bytes);
+  else if (mic.on) listens() ? mic.audio(bytes) : mic.skip();
   else if (voice && !reviewing()) live?.audio(bytes);
 });
-ipcMain.on("cover", (_, bytes) => talk.cover(bytes));
+ipcMain.on("cover", (_, bytes) => {
+  if (talk.now) talk.cover(bytes);
+  else if (listens()) mic.cover(bytes);
+});
 // On a Mac the names the bar can see already say how each one is connected.
 ipcMain.handle("microphones", (_, labels) =>
   linux
@@ -1323,6 +1385,7 @@ ipcMain.handle("microphones", (_, labels) =>
 );
 ipcMain.handle("voice", async (_, automatic = false) => {
   const requested = epoch;
+  if (mic.on) return;
   if (
     (["claude", "studio", "ollama", "vercel", "custom"].includes(provider()) ||
       (provider() === "chatgpt" && config.localVoice)) &&
@@ -1333,6 +1396,13 @@ ipcMain.handle("voice", async (_, automatic = false) => {
     );
   if (provider() === "api" && !apiKey())
     throw Error("Add an OpenAI API key in Settings first.");
+  // With local Whisper, the microphone that stays on does the same and more.
+  if (
+    mac &&
+    (["claude", "studio", "ollama", "vercel", "custom"].includes(provider()) ||
+      (provider() === "chatgpt" && config.localVoice))
+  )
+    return void (await micOn(automatic));
   if (mac)
     await requestMicrophone(
       systemPreferences,
@@ -1418,6 +1488,13 @@ function replied(message, checking) {
     live = null;
     warm();
   }
+  if (mic.on) {
+    if (/^(?:…|\.\.\.)$/.test(message.trim())) {
+      ui("said", "");
+      status("");
+    }
+    return setContext(asks(message) ? message : "");
+  }
   if (!talkable || !byVoice || voice || showingSettings || reviewing()) return;
   if (!asks(message) || bar.isDestroyed() || !bar.isVisible()) return;
   question = message;
@@ -1463,6 +1540,7 @@ const talk = new Talk({
       else cancel();
       finish("");
     }
+    mic.skip();
     clearTimeout(idleTimer);
     if (!bar.isVisible()) visibility.reveal();
     if (showingSettings) ui("closeSettings");
@@ -1510,7 +1588,7 @@ const talk = new Talk({
     doubted = text;
     replied(`Did you say “${text}”?`, true);
   },
-  async submit(text) {
+  async submit(text, overheard) {
     byVoice = true;
     const asked = doubted;
     doubted = "";
@@ -1523,10 +1601,116 @@ const talk = new Talk({
     ui("said", text);
     if (/^(?:stop|cancel|never ?mind|nothing)$/i.test(text))
       return finish("Stopped");
-    await runCommand(text);
+    await runCommand(text, overheard);
   },
   fail: (e) => stop(e.message),
 });
+// A click on the microphone keeps it on, on a Mac, until the person turns it
+// off. Elsewhere Aviator can't tell yet whether a video is playing, and a click
+// listens for one request.
+const staysOn = mac;
+let soundPlays,
+  soundTimer,
+  playing = false,
+  played = false,
+  calledAt = -Infinity,
+  askedAt = -Infinity;
+function checkSound() {
+  let now = false;
+  try {
+    soundPlays ??= watchSound(() => app.getAppMetrics().map((p) => p.pid));
+    now = soundPlays();
+  } catch (e) {
+    // Then a video can be mistaken for the person. Say so once.
+    console.warn("Can't tell whether sound is playing:", e.message);
+    soundPlays = () => false;
+  }
+  played ||= now;
+  if (now !== playing) ui("sound", now);
+  return (playing = now);
+}
+const mic = new OpenMic({
+  recognize: (audio, signal) =>
+    recognize(
+      audio,
+      fetch,
+      signal,
+      languageCode(config.language),
+      app.getLocale().split("-")[0],
+      context,
+      true,
+    ),
+  started() {
+    played = false;
+    if (checkSound() || busy) return false;
+    warm();
+    return true;
+  },
+  partial: (text) => ui("partial", text),
+  heard: (text, spoken) => micHeard(text, spoken),
+  // Whisper may come back. The microphone stays on meanwhile.
+  fail: (e) => (busy ? console.warn(e.message) : status(e.message)),
+});
+async function micOn(automatic = false) {
+  if (mic.on) return;
+  await requestMicrophone(systemPreferences, automatic ? null : openMicrophone);
+  await ready("whisper");
+  if (mic.on || bar.isDestroyed()) return;
+  setContext();
+  calledAt = askedAt = -Infinity;
+  mic.open();
+  clearInterval(soundTimer);
+  soundTimer = setInterval(checkSound, 1000);
+  if (showingSettings) ui("closeSettings");
+  showingSettings = false;
+  ui("mic", true);
+  playing = false;
+  checkSound();
+  if (!busy) tray?.setToolTip(idleTip());
+}
+function micOff(message = "") {
+  if (!mic.on) return;
+  mic.close();
+  clearInterval(soundTimer);
+  ui("mic", false);
+  if (busy) return;
+  tray?.setToolTip(idleTip());
+  if (message) status(message);
+}
+function micHeard(text, { began, maybe }) {
+  const now = performance.now();
+  const loud = played || checkSound();
+  ui("partial", "");
+  // Half understood, in a quiet room: ask, as hold to talk does.
+  if (!text) {
+    if (maybe && !busy && !loud) talk.doubt(maybe);
+    return;
+  }
+  const said = understand(text, {
+    busy,
+    playing: loud,
+    called: began - calledAt < 8000,
+    // Someone who pauses to think is still on the same request, as long as
+    // nothing has been done for it.
+    joins: !!request && !request.acted && began - askedAt < 2500,
+  });
+  if (said.act === "ignore") return;
+  if (!bar.isVisible() && !visibility.parked) visibility.reveal();
+  if (said.act === "off") return micOff("The microphone is off.");
+  if (said.act === "called") {
+    calledAt = now;
+    return busy || status("Yes? I’m listening.");
+  }
+  if (said.act === "stop") {
+    doubted = "";
+    if (busy) return stop("Stopped");
+    return status("Say “stop listening” to turn off the microphone.");
+  }
+  if (said.act === "join") said.text = request.input + " " + said.text;
+  calledAt = -Infinity;
+  askedAt = now;
+  talk.submit(said.text, !said.named).catch((e) => stop(e.message));
+}
 // A tap on the same key opens the bar. It is reported after the release, and
 // only when no other key was used with it.
 let tapped = false;
@@ -1551,7 +1735,7 @@ function talkCancel() {
   if (!now || now.ending) return;
   talk.drop();
   if (now.waiting) return ui("ear", false);
-  ui("reset");
+  ui(mic.on ? "pause" : "reset");
   status("");
 }
 // macOS asks once. Until it is allowed, the key and the button say how.
@@ -1594,13 +1778,16 @@ function watchHeldKey() {
     return null;
   }
 }
-// The button works like the key while it is held. A click listens without
-// holding, and sends after a pause or the next click.
+// The button works like the key while it is held. A click keeps the microphone
+// on, and the next one turns it off. Where it can't stay on, a click listens
+// without holding, and sends after a pause or the next click.
 ipcMain.on("talk", (_, down) => {
   const clicked = down !== true && !!talk.now?.waiting;
   talkKey(down === true);
   if (!clicked) return;
   tapped = false;
+  if (mic.on) return micOff();
+  if (staysOn) return micOn().catch((e) => stop(e.message));
   question = "";
   setContext();
   talk.answer();
@@ -1614,6 +1801,7 @@ ipcMain.on("talkDone", () => {
   talk.finished();
 });
 ipcMain.on("talkFailed", (_, message) => {
+  if (mic.on) return micOff(String(message));
   if (!win || !windowsMicBlocked()) return stop(String(message));
   openMicrophone();
   stop(windowsMicHelp);
@@ -1630,7 +1818,10 @@ ipcMain.on("command", (_, input) => {
   doubted = "";
   return runCommand(input);
 });
-async function runCommand(input) {
+// An open microphone also hears what was never meant for Aviator.
+const maybeNot =
+  "\n\n(A microphone that is always on heard this. If it is clearly not meant for you, for example because people are talking to each other, do nothing and answer only “…”.)";
+async function runCommand(input, overheard) {
   if (!input.trim()) return;
   ui("said", input.trim());
   const step = shortcuts.match(input, config.language);
@@ -1674,7 +1865,7 @@ async function runCommand(input) {
         return;
       }
       useAI(backups.pick(choicesNow()));
-      await startRequest(input);
+      await startRequest(input, overheard ? input + maybeNot : input);
     }
   } catch (e) {
     if (token === epoch) stop(e.message);
@@ -1708,6 +1899,8 @@ function cleanup() {
   stopTalkWatch?.();
   stopTalkWatch = null;
   talk.cancel();
+  mic.close();
+  clearInterval(soundTimer);
   guard.reset();
   epoch++;
   disarm();
@@ -1759,7 +1952,8 @@ else
     overlay.setIgnoreMouseEvents(true);
     bar = windowFor("bar", {
       ...compact,
-      ...(mac ? { type: "panel" } : {}),
+      // The first click counts, also when another app has the keyboard.
+      ...(mac ? { type: "panel", acceptFirstMouse: true } : {}),
     });
     visibility = new Visibility(
       bar,
@@ -1794,10 +1988,8 @@ else
         previous = driver.active();
       });
     const toggle = () => {
-      if (bar.isFocused()) {
-        stop();
-        bar.hide();
-      } else show();
+      if (bar.isFocused()) hideBar();
+      else show();
     };
     shortcut = globalShortcut.register("Control+Space", toggle)
       ? "Ctrl + Space"
@@ -1813,7 +2005,13 @@ else
     tray.setContextMenu(
       Menu.buildFromTemplate([
         { label: tr("Show Aviator"), click: show },
-        { label: tr("Stop"), click: () => stop() },
+        {
+          label: tr("Stop"),
+          click: () => {
+            micOff();
+            stop();
+          },
+        },
         { label: tr("Check for Updates…"), click: () => updates.check() },
         { type: "separator" },
         { label: tr("Quit Aviator"), click: () => app.quit() },
@@ -1823,11 +2021,11 @@ else
     updates.schedule(config.automaticUpdates);
     app.on("activate", show);
     app.on("second-instance", (_, argv) => {
-      if (argv.includes("--stop")) {
-        stop();
-        if (!bar.isDestroyed()) bar.hide();
-      } else show();
+      if (argv.includes("--stop")) hideBar();
+      else show();
     });
+    powerMonitor.on("lock-screen", () => (locked = true));
+    powerMonitor.on("unlock-screen", () => (locked = false));
     screen.on("display-metrics-changed", () => {
       if (bar.isDestroyed()) return;
       if (busy || reviewing()) stop(tr("Display changed. Ask again."));

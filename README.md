@@ -71,7 +71,7 @@ Then connect your AI:
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> shows the bar, and so does **Show Aviator** in the tray. If another app already uses that shortcut, **Preferences** shows which one Aviator got. Drag the logo to move the bar.
 
-**To stop it,** press <kbd>Esc</kbd>, or **Stop** in the bar or tray. On Mac and Windows, moving the mouse pauses it too. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`. If a gamepad keeps pausing it, [change the pointer tolerance](docs/commands.md#gamepads-and-pointer-drift).
+**To stop it,** press <kbd>Esc</kbd>, or **Stop** in the bar or tray. On Windows, moving the mouse pauses it too. On a Mac you can keep using the mouse; to pause on movement there as well, choose another **Pointer tolerance** in **Settings → Preferences**. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`. If a gamepad keeps pausing it, [change the pointer tolerance](docs/commands.md#gamepads-and-pointer-drift).
 
 > [!IMPORTANT]
 > **Gemini Live and MiniCPM Live receive your microphone and your main screen the whole time they listen, also when you say nothing.** MiniCPM does this on your own computer. With **Listen automatically on launch**, it starts as soon as you open Aviator.
@@ -85,6 +85,8 @@ Hold the key, speak, and let go. A tap opens the bar.
 | Mac | Right <kbd>Option</kbd> | [Mac](docs/mac.md#4-hold-to-talk) |
 | Windows | Right <kbd>Ctrl</kbd> | [Windows](docs/windows.md#4-hold-to-talk) |
 | Linux with Hyprland | Left <kbd>Alt</kbd> | [Linux](docs/linux.md#hold-to-talk-permissions-and-backups-on-hyprland) |
+
+**On a Mac, a click on the microphone keeps it on** until you click again or say “stop listening”. While a video plays or Aviator works, begin with its name: “Aviator, pause the video.”
 
 Whisper turns your words into text, on your own computer. You set it up once: [on a Mac](docs/mac.md#3-start-local-whisper), [on Windows](docs/windows.md#3-start-local-whisper) or [on Linux](docs/local.md#add-voice-with-whisper).
 

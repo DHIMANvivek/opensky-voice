@@ -67,16 +67,24 @@ Then start it, and leave it running while you use Aviator:
 
 ## 4. Hold to talk
 
-- **Tap right Option** to open Aviator. **Hold it, speak, and let go** to send. Or click the microphone and speak: it sends when you pause, or when you click again.
+- **Tap right Option** to open Aviator. **Hold it, speak, and let go** to send. Or click the microphone, as described below.
+- **A click keeps the microphone on** until you click it again, say “stop listening” or close the bar. Speak, and each request is sent when you pause for a second. With **Listen automatically on launch**, it is on from the start.
+- **While a video or music is playing, or Aviator is working, begin with its name:** “Aviator, pause the video.” That way a video can’t give orders. “Stop” always stops the work, and the microphone stays on. In a quiet room you don’t need the name, so Aviator also hears you talk to other people. Turn the microphone off when you don’t need it.
+- **Click the glasses** to open or fold the bar, also while it listens or works. Drag the glasses to move it.
 - Option shortcuts still work. If you press another key, mouse button or modifier with it, such as Option + arrow or Option + click, Aviator forgets the press and nothing is sent.
-- When Aviator answers with a question, just answer: the microphone opens by itself and closes after 9 seconds without speech. Press Esc to close it sooner.
+- After a request with the key, Aviator may answer with a question. Just answer: the microphone opens by itself, and closes after 9 seconds without speech. Press Esc to close it sooner.
 - **AirPods and other Bluetooth microphones** are used first, then the built-in one. The built-in microphone also listens while a headset is still starting, so the first word isn’t lost.
 - **Another key.** Quit Aviator and add `"talkKey": "left-option"` or `"talkKey": "right-command"` to `~/Library/Application Support/Opensky/preferences.json`. Left Option also moves by word and types accents, so tapping it opens the microphone briefly; macOS then shows its orange dot.
 - **Showing the bar.** **Settings → Preferences** shows the shortcut Aviator got, usually <kbd>Ctrl</kbd> + <kbd>Space</kbd>. On many Macs that also switches input sources. If the bar doesn’t open, use the menu bar icon or change the input source shortcut in **System Settings → Keyboard → Keyboard Shortcuts**.
 
+## Your mouse and keyboard
+
+You can keep using the mouse while Aviator works. It aims again before every click, and waits until you have stopped typing. Only Esc and Stop interrupt it. To pause it by moving the mouse, choose another **Pointer tolerance** in **Settings → Preferences**.
+
 ## If something doesn’t work
 
 - **Holding the key does nothing.** Allow Aviator, or your terminal when you run it from source, in **Privacy & Security → Accessibility** and **Input Monitoring**, then quit and reopen it. The microphone button works either way.
+- **It doesn’t react while sound is playing.** Say “Aviator” first. Some websites and call apps keep the speakers in use without a sound; the bar then shows *Say “Aviator, …”*.
 - **“Local Whisper disconnected.”** Start `whisper-server` as shown above. Check that nothing else uses port 8178, or set `OPENSKY_WHISPER_PORT`.
 - **It hears you but gets words wrong.** Set your language in **Settings → Connection → Language**, and use the large model.
 - **Check this Mac.** `npm run check:mac` checks that macOS answers what hold to talk asks. After `npm run dist:mac`, `npm run check:mac -- dist/mac-arm64/Aviator.app` also starts the app and checks that it keeps running.

@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.webutilspro.com"><img alt="Made by WebUtilsPro" src="https://img.shields.io/badge/made_by-WebUtilsPro-ffcc1a?labelColor=0f5147"></a>
   <a href="https://github.com/DHIMANvivek/opensky-voice/releases/latest"><img alt="Newest release" src="https://img.shields.io/github/v/release/DHIMANvivek/opensky-voice?color=118c55&amp;label=download&amp;labelColor=04170f"></a>
   <a href="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/mac.yml"><img alt="Mac build and test" src="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/mac.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/windows.yml"><img alt="Windows build and test" src="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/windows.yml/badge.svg?branch=main"></a>
@@ -18,13 +19,13 @@
   <a href="#choose-a-connection">Your AI</a> ·
   <a href="#what-does-it-cost">Costs</a> ·
   <a href="#local-commands">Commands</a> ·
-  <a href="https://www.webutilspro.com/aviator">Website</a> ·
+  <a href="https://www.webutilspro.com/aviator">WebUtilsPro</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 # Talk to your computer, and it does the work
 
-**Aviator clicks, types and opens apps for you, on Mac, Windows and Linux.** Hold a key and say what you want, or type it. It runs on the AI you already have: your ChatGPT or Claude plan, an API key, or a model on your own computer. Aviator itself is free, and it has no account.
+**Aviator clicks, types and opens apps for you, on Mac, Windows and Linux.** Hold a key and say what you want, or type it. It runs on the AI you already have: your ChatGPT or Claude plan, an API key, or a model on your own computer. Aviator itself is free, and it has no account. It’s made by [WebUtilsPro](https://www.webutilspro.com), home of 60 free online tools for developers.
 
 - “Point to the mute button.”
 - “What does this error message mean?”
@@ -226,6 +227,15 @@ npm start
 ## Help us make it better
 
 Aviator is open source, and everybody can add to it. Tried it on a new desktop? [Tell us](https://github.com/DHIMANvivek/opensky-voice/issues/new?template=bug.yml) which keys worked and whether the clicks landed where you expected. Want to change something? [Find your way around the code](CONTRIBUTING.md).
+
+## More from WebUtilsPro
+
+[**WebUtilsPro**](https://www.webutilspro.com) is our website with 60 free tools for developers. Paste some JSON, a token, an error or a date, see what it is, and open it in the right tool. There is no account and nothing to install.
+
+- [All tools](https://www.webutilspro.com/#tools), such as [JSON Repair](https://www.webutilspro.com/tools/json-repair), [Regex Tester](https://www.webutilspro.com/tools/regex-tester) and [Redact Secrets](https://www.webutilspro.com/tools/redact-text), which hides keys and emails before you paste a log into an AI
+- [Guides](https://www.webutilspro.com/guides) with our own measurements, including [Aviator compared with Skydive, Claude and Gemini](https://www.webutilspro.com/guides/ai-computer-control)
+
+It’s open source too, and [anyone can add a tool](https://github.com/DHIMANvivek/webutilspro-frontend/blob/main/CONTRIBUTING.md).
 
 ## Built on Opensky
 

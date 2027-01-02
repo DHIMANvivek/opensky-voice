@@ -1,0 +1,38 @@
+# Checks this version on real Windows: the tests, real windows, the talk key, and
+# that the installer works and the installed app starts.
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run check:windows
+      - run: npm run smoke
+      - run: npm run dist:win
+      - name: Install with Setup, start the app and uninstall
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist/Aviator-*-win-x64-Setup.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Aviator.exe | Select-Object -First 1
+          if (-not $app) { throw 'Setup did not install Aviator.exe' }
+          npm run check:windows -- $app.FullName
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $uninstall = Get-ChildItem $app.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
+          Start-Process $uninstall.FullName -ArgumentList '/S' -Wait

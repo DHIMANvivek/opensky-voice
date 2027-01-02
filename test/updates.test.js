@@ -4,7 +4,7 @@ const { Updates, findUpdate, verifyManifest } = require("../app/updates");
 const release = (version, ...names) => ({
   tag_name: "v" + version,
   assets: names.map((name) => ({
-    name: name.startsWith("latest") ? name : "Opensky-" + version + "-" + name,
+    name: name.startsWith("latest") ? name : "Aviator-" + version + "-" + name,
     state: "uploaded",
   })),
 });
@@ -13,7 +13,7 @@ const manifest = {
   version: "0.10.1",
   files: [
     {
-      url: "Opensky-0.10.1-mac-arm64.zip",
+      url: "Aviator-0.10.1-mac-arm64.zip",
       sha512: Buffer.alloc(64).toString("base64"),
     },
   ],
@@ -88,7 +88,7 @@ function fixture(answers, overrides = {}) {
     request: async (url) => {
       assert.match(
         url,
-        /^https:\/\/api.github.com\/repos\/saadkamal\/opensky\/releases\?/,
+        /^https:\/\/api.github.com\/repos\/DHIMANvivek\/opensky-voice\/releases\?/,
       );
       return Response.json([mac]);
     },
@@ -114,7 +114,7 @@ test("download and restart are separate user choices", async () => {
   assert.equal(engine.autoDownload, false);
   assert.ok(
     events.includes(
-      "https://github.com/saadkamal/opensky/releases/download/v0.10.1/",
+      "https://github.com/DHIMANvivek/opensky-voice/releases/download/v0.10.1/",
     ),
   );
   assert.ok(!events.includes("install"));
@@ -143,7 +143,7 @@ test("a source build only opens the official release page", async () => {
   await client.check();
   assert.equal(
     target,
-    "https://github.com/saadkamal/opensky/releases/tag/v0.10.1",
+    "https://github.com/DHIMANvivek/opensky-voice/releases/tag/v0.10.1",
   );
   assert.deepEqual(events, ["View release"]);
 });

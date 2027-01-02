@@ -85,6 +85,10 @@ app
       throw Error(
         "Timeout waiting for " +
           code +
+          " in " +
+          (await run(
+            '[innerWidth, innerHeight, panel.className, "awake " + awake].join(" ")',
+          )) +
           " " +
           (await run("document.body.innerText")),
       );
@@ -132,7 +136,7 @@ app
     for (let i = 0; i < 100 && bar.getBounds().height <= 300; i++)
       await wait(50);
     assert(bar.getBounds().height > 300);
-    await check("window.innerWidth === 480");
+    await check("window.innerWidth === 520");
     if (process.env.SKY_TEST_IMAGES)
       fs.writeFileSync(
         "/tmp/sky4-connect.png",
@@ -394,24 +398,31 @@ app
     );
     assert(!overlay.isVisible());
     // Exercise the real renderer and the frameless native window together.
-    // An invisible 480px window could still intercept desktop clicks.
-    await check("innerWidth === 360 && innerHeight <= 66");
-    assert.equal(bar.getBounds().width, 360);
+    // An invisible 520px window could still intercept desktop clicks.
+    await check("innerWidth === 400 && innerHeight <= 80");
+    assert.equal(bar.getBounds().width, 400);
     await check('!$("identity").hidden && $("activeModel").clientWidth > 0');
     await run(
       'displayModel("ollama", "very-long-id-".repeat(30)); status("مرحبا ".repeat(200))',
     );
-    await check("innerHeight > 200 && innerHeight < 310 && innerWidth === 360");
+    await check(
+      "innerHeight > 200 && innerHeight <= 670 && innerWidth === 520",
+    );
     await check(
       'panel.scrollWidth <= panel.clientWidth && $("answer").scrollHeight > $("answer").clientHeight && $("activeModel").title === $("activeModel").textContent',
     );
-    await run('$("dismiss").click()');
-    await check('innerHeight <= 66 && $("response").hidden');
+    // At rest only the logo and the microphone are left.
+    await run('input.value="";refresh();$("dismiss").click();rest(0)');
+    await check(
+      'innerWidth === 100 && innerHeight <= 60 && $("response").hidden',
+    );
+    await run("wake()");
+    await check("innerWidth === 400 && innerHeight <= 80");
     await run('$("gear").click()');
-    await check('innerWidth === 480 && !$("settings").hidden');
+    await check('innerWidth === 520 && !$("settings").hidden');
     await run('$("back").click()');
     await check(
-      "innerWidth === 360 && innerHeight <= 66 && document.activeElement === input",
+      "innerWidth === 400 && innerHeight <= 80 && document.activeElement === input",
     );
     console.log(
       "Compact bar, long reply, model label and settings round trip passed",
@@ -594,7 +605,7 @@ app
       await check('voice && $("state").textContent==="Sharing mic + screen"');
       await run('status("Listening…")');
       await check(
-        'innerHeight <= 66 && !$("stop").hidden && $("response").hidden && $("state").clientWidth >= $("state").scrollWidth && $("activeModel").clientWidth > 0 && $("go").getBoundingClientRect().right <= innerWidth',
+        'innerHeight <= 80 && !$("stop").hidden && $("response").hidden && $("state").clientWidth >= $("state").scrollWidth && $("activeModel").clientWidth > 0 && $("go").getBoundingClientRect().right <= innerWidth',
       );
       assert.equal(await block, (rate / 50) * 2);
       await run('$("stop").click()');
@@ -634,7 +645,9 @@ app
       'document.documentElement.lang==="ko" && $("micPerm").textContent==="설정 ↗"',
     );
     assert.equal(await run('$("micRow").hidden'), false);
-    assert.equal(await run('$("prompt").placeholder'), "Opensky에 요청하세요…");
+    // Where a key can be held to talk, the hint says so instead.
+    await run("prefs.talk=false; applyLanguage(prefs)");
+    assert.equal(await run('$("prompt").placeholder'), "Aviator에 요청하세요…");
     assert.equal(
       await run(
         '$("provider").querySelector("option[value=custom]").textContent',

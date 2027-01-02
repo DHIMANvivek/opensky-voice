@@ -1,4 +1,4 @@
-const repository = "saadkamal/opensky";
+const repository = "DHIMANvivek/opensky-voice";
 const github = "https://github.com/" + repository + "/releases";
 const catalog =
   "https://api.github.com/repos/" + repository + "/releases?per_page=30";
@@ -49,7 +49,7 @@ function findUpdate(releases, current, platform, arch) {
       ],
     }[platform];
     if (!target) continue;
-    const prefix = "Opensky-" + version + "-";
+    const prefix = "Aviator-" + version + "-";
     const file = prefix + target[0];
     const manual =
       platform === "linux"
@@ -126,7 +126,7 @@ class Updates {
     const response = await this.request(catalog, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "Opensky-update-check",
+        "User-Agent": "Aviator-update-check",
       },
       redirect: "error",
       signal: AbortSignal.timeout(12000),

@@ -28,7 +28,13 @@ const {
   languageInstructions,
   whisperLanguage,
 } = require("./languages");
-const { LocalCommands, folders, programs, validate } = require("./commands");
+const {
+  LocalCommands,
+  folders,
+  programs,
+  validate,
+  windowsProgram,
+} = require("./commands");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -53,7 +59,8 @@ const { permissions, requestMicrophone } = require("./permissions");
 const { compact, BarBounds } = require("./bar-bounds");
 const { BarHome } = require("./bar-home");
 const { microphones, macMicrophones } = require("./microphone");
-const { watchTalk: watchMacTalk, talkKeyFor } = require("./mac-keys");
+const macKeys = require("./mac-keys");
+const winKeys = require("./win-keys");
 const mail = require("./mail");
 const { strokes } = require("./pointer");
 const {
@@ -158,11 +165,18 @@ const driver = linux ? require("./linux").linux() : require("./native");
 // actual input and capture, including native Wayland clients.
 if (driver.hypr) app.commandLine.appendSwitch("ozone-platform", "x11");
 const mac = process.platform === "darwin";
-// Hold a key to talk: Left Alt on Hyprland, right Option on a Mac unless
-// preferences.json names another key (see docs/mac.md).
-const talkable = !!driver.hypr || mac;
+const win = process.platform === "win32";
+// Hold a key to talk: Left Alt on Hyprland, right Option on a Mac and right Ctrl
+// on Windows, unless preferences.json names another key (see docs/mac.md and
+// docs/windows.md).
+const heldKeys = mac ? macKeys : win ? winKeys : null;
+const talkable = !!driver.hypr || !!heldKeys;
 const talkKeyName = () =>
-  mac ? talkKeyFor(config.talkKey).name : driver.hypr ? "Alt" : "";
+  heldKeys
+    ? heldKeys.talkKeyFor(config.talkKey).name
+    : driver.hypr
+      ? "Alt"
+      : "";
 let bar,
   overlay,
   tray,
@@ -336,7 +350,9 @@ ipcMain.handle("routerModels", async () => {
 });
 const openMicrophone = () =>
   shell.openExternal(
-    "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
+    win
+      ? "ms-settings:privacy-microphone"
+      : "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
   );
 ipcMain.handle("permissions", async (_, action) => {
   if (action === "input" && mac) {
@@ -352,11 +368,10 @@ ipcMain.handle("permissions", async (_, action) => {
     );
   if (action === "mic" && mac)
     await requestMicrophone(systemPreferences, openMicrophone);
-  if (action === "mic" && process.platform === "win32")
-    shell.openExternal("ms-settings:privacy-microphone");
+  if (action === "mic" && win) openMicrophone();
   if (action === "help" && linux)
     shell.openExternal(
-      "https://github.com/saadkamal/opensky/blob/main/docs/linux.md",
+      "https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/linux.md",
     );
   return permissionState();
 });
@@ -390,6 +405,7 @@ async function show() {
     if (bar.isVisible()) bar.hide();
   }
   visibility?.keep();
+  driver.allowFocus?.();
   bar.show();
   bar.focus();
   ui("focus");
@@ -625,11 +641,14 @@ async function openProgram(name) {
   if (mac) await promisify(execFile)("/usr/bin/open", ["-a", target]);
   else if (target.endsWith(".exe"))
     await new Promise((resolve, reject) => {
-      const child = require("node:child_process").spawn(target, [], {
-        detached: true,
-        stdio: "ignore",
-      });
-      child.once("error", reject);
+      const child = require("node:child_process").spawn(
+        windowsProgram(target),
+        [],
+        { detached: true, stdio: "ignore" },
+      );
+      child.once("error", () =>
+        reject(Error("Could not open " + name + ". Is it installed?")),
+      );
       child.once("spawn", () => {
         child.unref();
         resolve();
@@ -1157,7 +1176,7 @@ ipcMain.handle("localModels", (_, id) => discover(id));
 ipcMain.handle("localSetup", () => localSetup());
 ipcMain.handle("localGuide", () =>
   shell.openExternal(
-    "https://github.com/saadkamal/opensky/blob/main/docs/local.md",
+    "https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/local.md",
   ),
 );
 ipcMain.handle("getKey", (_, id) => {
@@ -1319,6 +1338,10 @@ ipcMain.handle("voice", async (_, automatic = false) => {
       systemPreferences,
       automatic ? null : openMicrophone,
     );
+  if (win && windowsMicBlocked()) {
+    if (!automatic) openMicrophone();
+    throw Error(windowsMicHelp);
+  }
   if (requested !== epoch) return;
   let client;
   try {
@@ -1545,10 +1568,15 @@ function micBlocked() {
     .finally(() => (askingMic = false));
   return true;
 }
-function watchMacKey() {
+// Windows never asks. One switch there allows or blocks every desktop app.
+const windowsMicHelp =
+  "Windows is blocking the microphone. Turn on microphone access for desktop apps in Windows Settings, then try again.";
+const windowsMicBlocked = () =>
+  systemPreferences.getMediaAccessStatus("microphone") === "denied";
+function watchHeldKey() {
   let ignored = false;
   try {
-    return watchMacTalk(
+    return heldKeys.watchTalk(
       {
         onKey(down) {
           // Aviator's own key presses, such as Option + Tab, are not the person.
@@ -1585,7 +1613,11 @@ ipcMain.on("talkDone", () => {
   status(tr("Transcribing locally…"));
   talk.finished();
 });
-ipcMain.on("talkFailed", (_, message) => stop(String(message)));
+ipcMain.on("talkFailed", (_, message) => {
+  if (!win || !windowsMicBlocked()) return stop(String(message));
+  openMicrophone();
+  stop(windowsMicHelp);
+});
 // Typing, or opening Settings, instead of answering aloud.
 function noAnswer() {
   if (!talk.now?.auto) return;
@@ -1756,8 +1788,8 @@ else
       home.rule().catch(() => {});
     }
     if (driver.hypr) stopTalkWatch = driver.watchTalk(talkKey, talkTap);
-    else if (mac) stopTalkWatch = watchMacKey();
-    if (process.platform === "win32")
+    else if (heldKeys) stopTalkWatch = watchHeldKey();
+    if (win)
       stopActiveWatch = watchActiveWindow(bar, () => {
         previous = driver.active();
       });

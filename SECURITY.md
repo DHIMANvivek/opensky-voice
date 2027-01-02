@@ -1,10 +1,10 @@
 # Security and privacy
 
-[Report a vulnerability privately on GitHub](https://github.com/saadkamal/opensky/security/advisories/new). Include the version, your desktop setup, steps to reproduce the problem with sample data and the likely impact. Keep keys, recordings, personal screenshots and exploit details out of public issues. Security fixes target the latest release.
+[Report a vulnerability privately on GitHub](https://github.com/DHIMANvivek/opensky-voice/security/advisories/new). Include the version, your desktop setup, steps to reproduce the problem with sample data and the likely impact. Keep keys, recordings, personal screenshots and exploit details out of public issues. Security fixes target the latest release.
 
 ## Before you let Opensky act
 
-Opensky can click and type in apps with your desktop permissions. A model can misread a request, pick the wrong window or follow malicious instructions on a page. Opensky 0.7.0 adds local approval checks for model actions. The app can’t determine every consequence of a shortcut or click. Keep private windows closed, watch each action and use a separate desktop with sample data when testing.
+Opensky can click and type in apps with your desktop permissions. A model can misread a request, pick the wrong window or follow malicious instructions on a page. **In this version the model clicks, types and presses keys without asking, unless you turn on Settings → Preferences → Ask before clicking and typing.** Typed commands that can’t be undone, such as `rm -rf`, always need your approval. So does mail on Hyprland, where mail windows are also blacked out in screenshots until you allow it. **On macOS, Windows and X11 mail isn’t protected this way:** the model is told to ask first, but nothing in the code stops it, and an open mail window is visible in screenshots. The app can’t determine every consequence of a shortcut or click. Keep private windows closed, watch each action and use a separate desktop with sample data when testing.
 
 **Press Stop in the bar or tray to end the session.** You can use the tray even when the bar is hidden. Stop cancels pending work. It can’t undo a click or keystroke that already reached an app. On Omarchy, set up the [stop shortcut](docs/linux.md) before testing.
 
@@ -16,12 +16,15 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 | Ollama or MonstarX Studio | Text and screenshots go to the selected local vision server. For speech, Whisper receives command audio on this computer. An exact built-in transcript runs locally without a vision call. Whisper can mishear commands. |
 | MiniCPM Live | While listening, one second of audio and a screen image at a time go to Studio’s local MiniCPM server. Replies are text only. The server writes temporary media on disk. A crash or forced exit may leave files behind. |
 | ChatGPT via Codex | By default, prompts, selected screenshots and voice clips go to ChatGPT through a local Codex process. With [local Whisper](docs/local.md#using-whisper-with-a-chatgpt-subscription) enabled, microphone audio stays on this computer. Exact navigation shortcuts can run locally. Other spoken requests send the transcript and a screenshot to ChatGPT. If Whisper fails, voice stops. Opensky uses a temporary thread with a desktop tool. Codex manages sign-in and may keep local logs or apply its own policies. |
+| Claude via Claude Code | Prompts and selected screenshots go to Anthropic through the Claude Code you installed and signed in to. Microphone audio stays on this computer with local Whisper. |
 | OpenAI Realtime | OpenAI receives microphone audio while Opensky is listening, plus prompts and selected screen images. |
 | [OpenAI-compatible API](#custom-gateways) | The server you choose receives your prompt or transcript, custom instructions, recent conversation, tool results and current screenshots. Whisper processes microphone audio locally. Exact built-in commands bypass the server. |
 | Vercel AI Gateway | The model list comes from Vercel’s public catalog without credentials. Whisper transcribes speech on this computer. For model requests, Vercel and the selected upstream provider receive your text, recent conversation, tool results and a current screenshot. Exact built-in commands bypass the gateway. |
 | OpenRouter API | OpenRouter and the providers it routes to receive text, screenshots and any voice clips. Opensky uses OpenRouter’s public catalog to list models. |
 | Gemini Live · Google AI Studio | Google receives your microphone audio and updates from your primary screen throughout a listening session. |
 | Gemini Live · OpenRouter | OpenRouter and Google receive the same kinds of audio and screen updates. |
+
+**Backups.** If the connection you chose is rate limited, signed out or silent, this version sends the same request, with a screenshot, to the next one it finds: ChatGPT through Codex, Claude through Claude Code, then services with a saved key. This also applies when you chose a local model.
 
 ### Custom gateways
 
@@ -43,7 +46,7 @@ Opensky 0.7.0 can read names, roles, locations and local identifiers for support
 
 **Settings → Preferences → Share control names with the model** is off by default. Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
 
-For model-proposed clicks outside a small set of navigation buttons, typed text, recording, copying a screen region and most key combinations, Opensky asks for local approval. **Allow once** authorizes one input. Cancel if the target, text or effect looks wrong. A trusted-looking label can be deceptive. Simple navigation and explicit typed built-ins can run without a prompt. This review can’t guarantee that an app will handle an action safely.
+With **Ask before clicking and typing** turned on, Opensky asks for local approval of model-proposed clicks outside a small set of navigation buttons, typed text, recording, copying a screen region and most key combinations. It is off by default. **Allow once** authorizes one input. Cancel if the target, text or effect looks wrong. A trusted-looking label can be deceptive. Simple navigation and explicit typed built-ins can run without a prompt. This review can’t guarantee that an app will handle an action safely.
 
 For a request such as “point to the pause button”, Opensky can check for an exact English text match in a frame it has already shared. The text reader runs locally with bundled files. A match can reposition a visual label. It cannot trigger a click. Treat the marker as a suggestion, especially on a changing screen.
 
@@ -55,7 +58,7 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 ## Dependency checks
 
-Run `npm ci` and `npm run audit:deps` from a clean checkout. [CI](.github/workflows/ci.yml) runs the same checks on macOS, Windows and Linux for pull requests and pushes to `main`. It checks the package registry and SHA-512 integrity fields in the lockfile, inspects installed dependencies, runs [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) including build tools and verifies registry signatures and available attestations. A moderate or higher advisory fails the check. Use `npm audit --omit=dev` to see production packages separately. Electron itself is a development dependency, so check both.
+Run `npm ci` and `npm run audit:deps` from a clean checkout. The [release workflow](.github/workflows/release.yml) runs the same checks on macOS, Windows and Linux before it builds a download. It checks the package registry and SHA-512 integrity fields in the lockfile, inspects installed dependencies, runs [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) including build tools and verifies registry signatures and available attestations. A moderate or higher advisory fails the check. Use `npm audit --omit=dev` to see production packages separately. Electron itself is a development dependency, so check both.
 
 Opensky uses NSIS and ZIP for Windows. The packaging tool also declares a peer for Squirrel.Windows, which brings in an older copy of [glob](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g). The project [npm configuration](.npmrc) disables automatic peer installation. `npm ls --all` reports that missing Squirrel peer. The [dependency check](scripts/check-dependencies.js) allows that specific omission and fails on other dependency problems. The [packaging check](scripts/verify-package.js) also rejects build tools such as `glob` in the desktop app.
 
@@ -65,13 +68,17 @@ These checks cover known npm advisories and package integrity. They cannot estab
 
 **Check for Updates** asks GitHub for public releases. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. If you opt into daily checks, Opensky also checks shortly after launch and every 24 hours while running.
 
-Opensky asks before downloading a package and before restarting. The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
+Opensky asks before downloading a package and before restarting. The updater checks the file against the SHA-512 digest in the release metadata. On a Mac, this version opens the release page instead, because it has no Apple Developer ID. The Linux AppImage, the Windows installer and their digests come from the same GitHub release. Neither is signed, so this check alone cannot protect against a compromised release account.
 
 ## Where keys and settings live
 
 - Opensky ships without provider keys. It encrypts saved keys with Electron’s `safeStorage`. On Linux, it won’t save a key if the only available backend is `basic_text`. You can also use [environment variables](README.md#choose-a-connection).
 - Both OpenRouter connections use the same key. Removing it affects both. Vercel AI Gateway, Google and OpenAI each have their own key.
 - Opensky stores custom instructions and connection preferences in plain text in Electron’s user data directory. Keep secrets out of custom instructions.
+
+## The talk key on Windows and macOS
+
+To notice hold to talk, Aviator asks the system 40 times a second whether the talk key is down. While you hold it, Aviator also asks whether another key or mouse button was used, to recognize shortcuts. It doesn’t store or send the answers, and it installs no keyboard hook.
 
 ## Linux permissions
 

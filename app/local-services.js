@@ -229,8 +229,11 @@ async function recognize(
     signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
   }).catch((error) => {
     if (error.message !== "fetch failed") throw error;
-    throw Error(
-      "Local Whisper disconnected. Restart whisper-server and try again.",
+    throw Object.assign(
+      Error(
+        "Local Whisper disconnected. Restart whisper-server and try again.",
+      ),
+      { offline: true },
     );
   });
   if (!res.ok)

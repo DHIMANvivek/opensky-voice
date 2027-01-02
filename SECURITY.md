@@ -56,7 +56,7 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 **Listen automatically on launch** is optional. If you turn it on, the microphone starts when Opensky opens. With Gemini Live or MiniCPM Live, screen sharing starts too. Turn it off under **Settings → Permissions** to prevent this on the next launch. Switching providers clears the option by default.
 
-On a Mac, a click on the microphone keeps it on until you turn it off. Whisper on your computer turns what it hears into text. The sound goes nowhere else, but each sentence that counts as a request goes to the AI you chose, with a picture of your screen. That can also be something you said to another person. While a video or music plays, or while Aviator works, only sentences that begin with “Aviator” count. To know whether something is playing, Aviator asks macOS once a second which programs use the speakers, never what they play. Nothing is heard while the Mac is locked or Settings is open.
+On a Mac, a click on the microphone keeps it on until you turn it off. Whisper on your computer turns what it hears into text. Aviator starts the Whisper you installed, without your API keys, and only programs on this computer can reach it. The sound goes nowhere else, but each sentence that counts as a request goes to the AI you chose, with a picture of your screen. That can also be something you said to another person. While a video or music plays, or while Aviator works, only sentences that begin with “Aviator” count. To know whether something is playing, Aviator asks macOS once a second which programs use the speakers, never what they play. Nothing is heard while the Mac is locked or Settings is open.
 
 ## Dependency checks
 

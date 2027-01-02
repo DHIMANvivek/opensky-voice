@@ -75,4 +75,13 @@ async function requestMicrophone(system, openSettings) {
     "Turn on Aviator in System Settings → Privacy & Security → Microphone. Then quit and reopen Aviator.",
   );
 }
-module.exports = { permissions, requestMicrophone };
+// After an update the switch can be on for the old version only, because the
+// app isn't signed by Apple. Then nothing works until the entry is added again.
+const macHelp = (problem, pane) =>
+  `Aviator ${problem} yet. Open System Settings → Privacy & Security → ${pane} and turn on Aviator. If it is on already, remove it with − and add it again. Then quit and reopen Aviator.`;
+const screenHelp = macHelp(
+  "can’t see your screen",
+  "Screen & System Audio Recording",
+);
+const inputHelp = macHelp("can’t click or type", "Accessibility");
+module.exports = { permissions, requestMicrophone, screenHelp, inputHelp };

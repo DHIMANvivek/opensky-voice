@@ -32,7 +32,7 @@ Open **Settings → Connection** in the bar and choose one. For a subscription, 
 
 Aviator finds both, whether you installed them with their own installer or with npm.
 
-## 3. Start local Whisper
+## 3. Set up local Whisper
 
 Hold to talk writes down speech with a Whisper server on this computer, on port 8178. Without it you can still type. Whisper needs Microsoft’s [Visual C++ runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe), which many computers already have. Then run this in PowerShell:
 
@@ -45,7 +45,7 @@ curl.exe -L -O https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-sm
 curl.exe -L -O https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
 ```
 
-Then start it, and leave the window open while you use Aviator:
+That’s all. Aviator starts it when you want to speak, and stops it when you quit. Before version 0.8.2, or if it is in another folder than `whisper` in your user folder, start it yourself and leave the window open:
 
 ```powershell
 cd $HOME\whisper

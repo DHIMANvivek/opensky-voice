@@ -43,9 +43,9 @@ Open **Settings → Permissions → Check all permissions** in the bar.
 | Screen Recording | Pictures of the screen for the AI. Quit and reopen after allowing it. |
 | Microphone | Speaking. macOS asks the first time you hold the key or click the microphone. |
 
-## 3. Start local Whisper
+## 3. Set up local Whisper
 
-Hold to talk writes down speech with a Whisper server on this Mac, on port 8178, like on Linux. Homebrew’s whisper.cpp leaves the server out, so build it once. Install the Xcode command line tools (`xcode-select --install`) and [Homebrew](https://brew.sh/) first if you don’t have them.
+Hold to talk writes down speech with a Whisper server on this Mac, on port 8178. Homebrew’s whisper.cpp leaves the server out, so build it once. Install the Xcode command line tools (`xcode-select --install`) and [Homebrew](https://brew.sh/) first if you don’t have them.
 
 ```sh
 brew install cmake
@@ -57,7 +57,7 @@ sh ./models/download-ggml-model.sh large-v3-q5_0
 sh ./models/download-vad-model.sh silero-v5.1.2
 ```
 
-Then start it, and leave it running while you use Aviator:
+That’s all. Aviator starts it when you want to speak, and stops it when you quit. Before version 0.8.2, or if your whisper.cpp is in another folder than `~/whisper.cpp`, start it yourself:
 
 ```sh
 ~/whisper.cpp/build/bin/whisper-server --port 8178 -m ~/whisper.cpp/models/ggml-large-v3-q5_0.bin --vad --vad-model ~/whisper.cpp/models/ggml-silero-v5.1.2.bin
@@ -85,6 +85,7 @@ You can keep using the mouse while Aviator works. It aims again before every cli
 
 - **Holding the key does nothing.** Allow Aviator, or your terminal when you run it from source, in **Privacy & Security → Accessibility** and **Input Monitoring**, then quit and reopen it. The microphone button works either way.
 - **It doesn’t react while sound is playing.** Say “Aviator” first. Some websites and call apps keep the speakers in use without a sound; the bar then shows *Say “Aviator, …”*.
-- **“Local Whisper disconnected.”** Start `whisper-server` as shown above. Check that nothing else uses port 8178, or set `OPENSKY_WHISPER_PORT`.
+- **“Speaking needs Whisper”** or **“Whisper … didn’t start.”** Repeat [step 3](#3-set-up-local-whisper), and run the command at its end in a terminal to see what is wrong. Check that nothing else uses port 8178, or set `OPENSKY_WHISPER_PORT`.
+- **“Aviator can’t see your screen yet”** or **“can’t click or type yet.”** macOS asks for both permissions again after every update. If the switch is on but nothing changes, remove Aviator from the list with **−**, add it again, and reopen Aviator.
 - **It hears you but gets words wrong.** Set your language in **Settings → Connection → Language**, and use the large model.
 - **Check this Mac.** `npm run check:mac` checks that macOS answers what hold to talk asks. After `npm run dist:mac`, `npm run check:mac -- dist/mac-arm64/Aviator.app` also starts the app and checks that it keeps running.

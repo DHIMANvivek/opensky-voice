@@ -88,7 +88,7 @@ Hold the key, speak, and let go. A tap opens the bar.
 
 **On a Mac, a click on the microphone keeps it on** until you click again or say “stop listening”. While a video plays or Aviator works, begin with its name: “Aviator, pause the video.”
 
-Whisper turns your words into text, on your own computer. You set it up once: [on a Mac](docs/mac.md#3-start-local-whisper), [on Windows](docs/windows.md#3-start-local-whisper) or [on Linux](docs/local.md#add-voice-with-whisper).
+Whisper turns your words into text, on your own computer. You set it up once: [on a Mac](docs/mac.md#3-set-up-local-whisper), [on Windows](docs/windows.md#3-set-up-local-whisper) or [on Linux](docs/local.md#add-voice-with-whisper).
 
 **In your language.** Whisper and most models understand more than English. Leave **Settings → Connection → Language** on **Automatic**, or choose yours if short sentences come out wrong. Short commands work in many languages too: try `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动`. The app’s own menus are in English and Korean.
 

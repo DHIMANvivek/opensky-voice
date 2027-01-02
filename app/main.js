@@ -56,7 +56,12 @@ const {
   defaults,
 } = require("./providers");
 const { Updates } = require("./updates");
-const { permissions, requestMicrophone } = require("./permissions");
+const {
+  permissions,
+  requestMicrophone,
+  screenHelp,
+  inputHelp,
+} = require("./permissions");
 const { compact, BarBounds } = require("./bar-bounds");
 const { BarHome } = require("./bar-home");
 const { microphones, macMicrophones } = require("./microphone");
@@ -73,6 +78,7 @@ const {
 } = require("./fallback");
 const { Talk } = require("./talk");
 const { OpenMic, understand } = require("./open-mic");
+const { Whisper } = require("./whisper");
 const runFile = require("node:util").promisify(
   require("node:child_process").execFile,
 );
@@ -336,13 +342,39 @@ function settings() {
     permissions: permissionState(),
   };
 }
+// Writes down speech. Aviator starts it when someone wants to speak.
+const whisper = new Whisper();
+const canHear = async () =>
+  whisper.installed() ||
+  ready("whisper").then(
+    () => true,
+    () => false,
+  );
+// The words in a recording. If Whisper is gone, start it again and retry.
+async function writeDown(audio, signal, quick) {
+  const write = () =>
+    recognize(
+      audio,
+      fetch,
+      signal,
+      languageCode(config.language),
+      app.getLocale().split("-")[0],
+      context,
+      quick,
+    );
+  try {
+    return await write();
+  } catch (e) {
+    if (!e.offline || signal.aborted) throw e;
+    await whisper.ensure();
+    signal.throwIfAborted();
+    return write();
+  }
+}
 ipcMain.handle("gatewayModels", async (_, id) => {
   const [models, speech] = await Promise.all([
     id === "vercel" ? gatewayModels().catch(() => []) : [],
-    ready("whisper").then(
-      () => true,
-      () => false,
-    ),
+    canHear(),
   ]);
   return { models, speech };
 });
@@ -631,8 +663,11 @@ async function media(kind, arg, output = view) {
     requests.set(id, (value, error) => {
       clearTimeout(timer);
       requests.delete(id);
-      if (error) reject(Error(error));
-      else resolve(value);
+      if (!error) return resolve(value);
+      // Chromium only says "Invalid capture constraints".
+      const blocked =
+        mac && systemPreferences.getMediaAccessStatus("screen") !== "granted";
+      reject(Error(blocked ? screenHelp : error));
     });
     ui("media", { id, kind, arg });
   });
@@ -941,7 +976,7 @@ async function execute(steps, localOnly) {
       continue;
     }
     if (mac && !systemPreferences.isTrustedAccessibilityClient(false))
-      throw Error("Allow Accessibility in Settings to control apps.");
+      throw Error(inputHelp);
     if (s.x != null && (a === "move" || pointerInput)) {
       const p = {
         x:
@@ -1208,8 +1243,14 @@ function connect() {
   }));
 }
 ipcMain.handle("settings", settings);
-ipcMain.handle("localModels", (_, id) => discover(id));
-ipcMain.handle("localSetup", () => localSetup());
+const withSpeech = async (found) => ({
+  ...found,
+  speech: found.speech || whisper.installed(),
+});
+ipcMain.handle("localModels", async (_, id) =>
+  id === "minicpm" ? discover(id) : withSpeech(await discover(id)),
+);
+ipcMain.handle("localSetup", async () => withSpeech(await localSetup()));
 ipcMain.handle("localGuide", () =>
   shell.openExternal(
     "https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/local.md",
@@ -1396,13 +1437,15 @@ ipcMain.handle("voice", async (_, automatic = false) => {
     );
   if (provider() === "api" && !apiKey())
     throw Error("Add an OpenAI API key in Settings first.");
-  // With local Whisper, the microphone that stays on does the same and more.
   if (
-    mac &&
-    (["claude", "studio", "ollama", "vercel", "custom"].includes(provider()) ||
-      (provider() === "chatgpt" && config.localVoice))
-  )
-    return void (await micOn(automatic));
+    ["claude", "studio", "ollama", "vercel", "custom"].includes(provider()) ||
+    (provider() === "chatgpt" && config.localVoice)
+  ) {
+    // The microphone that stays on does the same and more.
+    if (mac) return void (await micOn(automatic));
+    await startWhisper();
+    if (requested !== epoch) return;
+  }
   if (mac)
     await requestMicrophone(
       systemPreferences,
@@ -1550,19 +1593,12 @@ const talk = new Talk({
     if (answering) watchEscape();
     if (!answering || !question) status(tr("Listening…"));
     warm();
+    // It loads while the person is still speaking.
+    whisper.ensure().catch(() => {});
   },
   end: () => ui("talk", false),
   partial: (text) => ui("partial", text),
-  recognize(audio, signal) {
-    return recognize(
-      audio,
-      fetch,
-      signal,
-      languageCode(config.language),
-      app.getLocale().split("-")[0],
-      context,
-    );
-  },
+  recognize: (audio, signal) => writeDown(audio, signal),
   nothing(seconds, unclear) {
     ui("partial", "");
     if (unclear) return finish(sayAgain());
@@ -1630,16 +1666,7 @@ function checkSound() {
   return (playing = now);
 }
 const mic = new OpenMic({
-  recognize: (audio, signal) =>
-    recognize(
-      audio,
-      fetch,
-      signal,
-      languageCode(config.language),
-      app.getLocale().split("-")[0],
-      context,
-      true,
-    ),
+  recognize: (audio, signal) => writeDown(audio, signal, true),
   started() {
     played = false;
     if (checkSound() || busy) return false;
@@ -1651,10 +1678,18 @@ const mic = new OpenMic({
   // Whisper may come back. The microphone stays on meanwhile.
   fail: (e) => (busy ? console.warn(e.message) : status(e.message)),
 });
+async function startWhisper() {
+  let told = false;
+  await whisper.ensure(() => {
+    told = !busy;
+    if (told) status("Getting ready to listen…");
+  });
+  if (told && !busy) status("");
+}
 async function micOn(automatic = false) {
   if (mic.on) return;
   await requestMicrophone(systemPreferences, automatic ? null : openMicrophone);
-  await ready("whisper");
+  await startWhisper();
   if (mic.on || bar.isDestroyed()) return;
   setContext();
   calledAt = askedAt = -Infinity;
@@ -1901,6 +1936,7 @@ function cleanup() {
   talk.cancel();
   mic.close();
   clearInterval(soundTimer);
+  whisper.stop();
   guard.reset();
   epoch++;
   disarm();
@@ -2058,6 +2094,8 @@ else
       app.quit();
     });
   });
+// Also after app.exit(), which skips "will-quit".
+app.on("quit", () => whisper.stop());
 app.on("will-quit", () => {
   cleanup();
   globalShortcut.unregisterAll();

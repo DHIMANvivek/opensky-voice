@@ -1,5 +1,6 @@
 # Checks this version on real Windows: the tests, real windows, the talk key, and
-# that the installer works and the installed app starts.
+# that the installer works and the installed app starts. Later checks also run
+# when an earlier one failed, so that one run shows everything.
 name: Windows
 
 on:
@@ -9,6 +10,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   windows:
@@ -21,18 +26,22 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run check
-      - run: npm run check:windows
-      - run: npm run smoke
-      - run: npm run dist:win
+      - run: node scripts/ci.js check
+      - run: node scripts/ci.js check:windows
+        if: ${{ !cancelled() }}
+      - run: node scripts/ci.js smoke
+        if: ${{ !cancelled() }}
+      - run: node scripts/ci.js dist:win
+        if: ${{ !cancelled() }}
       - name: Install with Setup, start the app and uninstall
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $setup = Get-ChildItem dist/Aviator-*-win-x64-Setup.exe | Select-Object -First 1
           Start-Process $setup.FullName -ArgumentList '/S' -Wait
           $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Aviator.exe | Select-Object -First 1
           if (-not $app) { throw 'Setup did not install Aviator.exe' }
-          npm run check:windows -- $app.FullName
+          node scripts/ci.js check:windows $app.FullName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $uninstall = Get-ChildItem $app.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
           Start-Process $uninstall.FullName -ArgumentList '/S' -Wait

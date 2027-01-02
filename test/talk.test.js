@@ -69,31 +69,40 @@ test("stopping while the words are written down sends nothing", async () => {
   await done;
   assert.deepEqual(events, ["start", "end"]);
 });
-test("Hyprland's talk key is read, even split across packets", async (t) => {
-  const { createServer } = require("node:net");
-  const path = require("node:path").join(
-    require("node:os").tmpdir(),
-    "osk-" + process.pid + ".sock",
-  );
-  const server = createServer(async (socket) => {
-    socket.on("error", () => {});
-    socket.write("activewindow>>x\ncustom>>opensky-ta");
-    await wait(20);
-    socket.write(
-      "lk-down\ncustom>>opensky-talk-up\ncustom>>opensky-talk-tap\ncustom>>other\n",
+// Windows has no such sockets, and no Hyprland.
+const skip = process.platform === "win32";
+test(
+  "Hyprland's talk key is read, even split across packets",
+  { skip },
+  async (t) => {
+    const { createServer } = require("node:net");
+    const path = require("node:path").join(
+      require("node:os").tmpdir(),
+      "osk-" + process.pid + ".sock",
     );
-  }).listen(path);
-  const keys = [];
-  const stop = watchKeys(
-    path,
-    (down) => keys.push(down),
-    () => keys.push("tap"),
-  );
-  await wait(100);
-  assert.deepEqual(keys, [true, false, "tap"]);
-  stop();
-  server.close();
-});
+    const server = createServer(async (socket) => {
+      socket.on("error", () => {});
+      socket.write("activewindow>>x\ncustom>>opensky-ta");
+      await wait(20);
+      socket.write(
+        "lk-down\ncustom>>opensky-talk-up\ncustom>>opensky-talk-tap\ncustom>>other\n",
+      );
+    }).listen(path);
+    const keys = [];
+    const stop = watchKeys(
+      path,
+      (down) => keys.push(down),
+      () => keys.push("tap"),
+    );
+    // It reconnects by itself, so a failed check must stop it too.
+    t.after(() => {
+      stop();
+      server.close();
+    });
+    await wait(100);
+    assert.deepEqual(keys, [true, false, "tap"]);
+  },
+);
 test("live words appear only after someone has spoken", async () => {
   const { talk, events, speak } = setup({ every: 10 });
   talk.down();

@@ -16,7 +16,7 @@
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
     "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Aviator-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "dist:mac": "electron-builder --mac zip dmg --publish never --config.mac.identity=- --config.mac.hardenedRuntime=false",
-    "dist:win": "electron-builder --win nsis zip --x64 --publish never",
+    "dist:win": "node scripts/dist-windows.js",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gemini": "node scripts/check-gemini.js",
     "test:local": "node scripts/start.js scripts/check-local.js",

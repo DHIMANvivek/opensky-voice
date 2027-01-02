@@ -24,7 +24,9 @@ function desktop(t, folders) {
   });
 }
 
-test("apps are listed the way the launcher shows them", (t) => {
+// Folders in XDG_DATA_DIRS are separated by colons, as in C:\ on Windows.
+const skip = process.platform === "win32";
+test("apps are listed the way the launcher shows them", { skip }, (t) => {
   const apps = desktop(t, {
     home: {
       "notes.desktop": ["Name=My Notes", "Exec=notes"],

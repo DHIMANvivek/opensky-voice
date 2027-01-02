@@ -336,6 +336,10 @@ async function loadProvider(login = false, detect = false, refresh = false) {
       prefs.autoListen &&
       (id !== "chatgpt" || chatWhisper() === !!prefs.localVoice);
   $("controlOptions").hidden = id === "minicpm" || prefs.hypr;
+  // The live ones already get a steady stream, and small local models are slow.
+  $("videoOptions").hidden =
+    prefs.hypr ||
+    !["chatgpt", "claude", "openrouter", "vercel", "custom"].includes(id);
   if (!refresh)
     $("shareControls").checked = prefs.provider === id && !!prefs.shareControls;
   $("getKey").hidden = !cred || !!cred.env || id === "custom";
@@ -693,6 +697,7 @@ async function openSettings(saved, reconnect = false) {
   $("preferences").value = prefs.preferences;
   $("slow").checked = prefs.slow;
   $("askFirst").checked = prefs.askFirst;
+  $("video").value = prefs.video ? "video" : "photo";
   $("autoListen").checked = prefs.autoListen;
   tabs("Connection");
   resizeBar();
@@ -761,6 +766,7 @@ async function save(listen) {
       preferences: $("preferences").value,
       slow: $("slow").checked,
       askFirst: $("askFirst").checked,
+      video: $("video").value === "video",
       shareControls: !$("controlOptions").hidden && $("shareControls").checked,
       autoListen: canSpeak() && $("autoListen").checked && (!first || start),
     });

@@ -106,6 +106,31 @@ test("ChatGPT pairs each hint with its own image and preserves the tool result",
   await assert.rejects(bot.receive(tool), /Duplicate/);
 });
 
+test("a strip of the last seconds goes before the picture of the screen", async () => {
+  const strips = [{ url: "moved", seconds: 2 }, null];
+  const { bot } = client(Mock, {
+    clip: async () => strips.shift(),
+    frame: async () => "now",
+    act: async () => "Marked",
+  });
+  await bot.ask("show me");
+  const { input } = bot.server.messages.at(-1).p;
+  assert.match(
+    input[0].text,
+    /last 2 seconds.*second picture is the screen now/,
+  );
+  assert.deepEqual(
+    input.slice(1).map(({ url, text }) => url ?? text),
+    ["moved", "now", "show me"],
+  );
+  // Nothing moved, so there is only the usual picture.
+  await bot.receive(tool);
+  assert.deepEqual(bot.server.messages.at(-1).result.contentItems, [
+    { type: "inputText", text: "Marked" },
+    { type: "inputImage", imageUrl: "now" },
+  ]);
+});
+
 test("ChatGPT drops interrupted control lookups and blocks overlapping tool calls", async () => {
   for (const postAction of [false, true]) {
     const late = Promise.withResolvers();

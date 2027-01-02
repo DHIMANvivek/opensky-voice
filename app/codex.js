@@ -11,7 +11,7 @@ const {
   LocalCommands,
 } = require("./commands");
 const { ready, transcribe } = require("./local-services");
-const { instructions } = require("./realtime");
+const { instructions, clipNote } = require("./realtime");
 const { Speech } = require("./speech");
 
 function command() {
@@ -361,14 +361,22 @@ class Subscription {
     if (!turnController) this.heard = null;
     const unseen = !audio && blind(text);
     if (!unseen) this.status("Looking…");
+    const strip = unseen ? null : await this.clip?.();
+    if (this.closed || g !== this.generation) return;
     const url = unseen ? "" : await this.frame();
     if (this.closed || g !== this.generation) return;
     this.status("Thinking…");
     const hint = unseen ? noPicture : this.observe && (await this.observe(url));
     if (unseen) await this.observe?.("");
-    else this.pictures = (this.pictures || 0) + 1;
+    else this.pictures = (this.pictures || 0) + (strip ? 2 : 1);
     if (this.closed || g !== this.generation) return;
     const input = [
+      ...(strip
+        ? [
+            { type: "text", text: clipNote(strip), text_elements: [] },
+            { type: "image", url: strip.url },
+          ]
+        : []),
       ...(unseen ? [] : [{ type: "image", url }]),
       ...(hint ? [{ type: "text", text: hint, text_elements: [] }] : []),
       audio
@@ -465,12 +473,14 @@ class Subscription {
       }
       if (this.current !== active) return;
       this.arm();
+      const strip = await this.clip?.();
+      if (this.current !== active) return;
       const imageUrl = await this.frame();
       if (this.current !== active) return;
       const hint = this.observe && (await this.observe(imageUrl));
       if (this.current !== active) return;
       active.pending = false;
-      this.pictures = (this.pictures || 0) + 1;
+      this.pictures = (this.pictures || 0) + (strip ? 2 : 1);
       this.server.send({
         id,
         result: {
@@ -478,10 +488,15 @@ class Subscription {
           contentItems: [
             {
               type: "inputText",
-              text: [skipped || result || "Executed", hint]
+              text: [
+                skipped || result || "Executed",
+                hint,
+                strip && clipNote(strip),
+              ]
                 .filter(Boolean)
                 .join("\n"),
             },
+            ...(strip ? [{ type: "inputImage", imageUrl: strip.url }] : []),
             { type: "inputImage", imageUrl },
           ],
         },

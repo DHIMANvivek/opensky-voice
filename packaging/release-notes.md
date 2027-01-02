@@ -12,6 +12,12 @@ Say or type what you want, and Aviator clicks and types for you, with the AI you
 - **Mac and Windows warn you at the first start,** because Aviator has no paid certificate. Here is what to do on a [Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#or-download-it) and on [Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#1-install-it). Windows computers with Smart App Control turned on block it.
 - **The AI you choose receives pictures of your screen.** If it doesn’t answer, a backup gets the request instead. [What leaves your computer?](https://github.com/DHIMANvivek/opensky-voice/blob/main/SECURITY.md)
 
+**New in 0.8.4**
+
+- **Aviator can react in about a tenth of a second,** for example in a game where targets pop up. The AI says where to watch, and Aviator clicks whatever appears there without asking the AI each time. Esc stops it. Not on Hyprland yet.
+- **Aviator can wait for something:** “Press Skip when it appears.”
+- **Photo and video:** under **Settings → Preferences → What the AI sees**, ChatGPT, Claude, OpenRouter, Vercel and custom APIs can also get small pictures of the last seconds when something moves. It uses more of your plan, so it’s off at first.
+
 **New in 0.8.3**
 
 - **Long jobs on busy pages go on** on a Mac and on Windows. “Paused · The target changed. Ask again.” ended the whole request as soon as a page moved, a video played or a button lit up. Now the AI looks at the screen again and carries on. The same goes for “Couldn’t confirm this button” and “That action had no visible effect”.

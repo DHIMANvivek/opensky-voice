@@ -15,6 +15,7 @@
   <a href="#download"><strong>Download</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#hold-a-key-and-talk">Hold to talk</a> ·
+  <a href="#photo-video-and-quick-reactions">Video</a> ·
   <a href="#see-it">Screenshots</a> ·
   <a href="#choose-a-connection">Your AI</a> ·
   <a href="#what-does-it-cost">Costs</a> ·
@@ -80,6 +81,14 @@ Then connect your AI:
 
 > [!IMPORTANT]
 > **Gemini Live and MiniCPM Live receive your microphone and your main screen the whole time they listen, also when you say nothing.** MiniCPM does this on your own computer. With **Listen automatically on launch**, it starts as soon as you open Aviator.
+
+## Photo, video and quick reactions
+
+Most AIs look at single pictures of your screen, and each look takes them a few seconds. Aviator helps in three ways, on Mac, Windows and Linux with X11:
+
+- **Photo and video.** Choose it under **Settings → Preferences → What the AI sees**. When something moves, ChatGPT, Claude, OpenRouter, Vercel and custom APIs also get small pictures of the last seconds. This uses more of your plan, so **Photo** is the default. **Gemini Live** and **MiniCPM Live** always get a steady stream, about one picture a second.
+- **Catch what pops up.** “Play this game: click every mole that pops up.” The AI says where and for how long, and Aviator itself clicks whatever appears there, in about a tenth of a second. It stops after 20 seconds at most, and <kbd>Esc</kbd> stops it at once.
+- **Wait for a change.** “Press Skip when it appears.” Aviator watches the screen on your computer for up to 20 seconds at a time, and the AI looks again when something changes.
 
 ## Hold a key and talk
 

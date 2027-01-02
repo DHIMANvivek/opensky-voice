@@ -169,6 +169,12 @@ const korean = {
   "How should Aviator work with you?": "Aviator가 어떻게 작업하면 좋을까요?",
   "Slower mouse movement": "마우스를 천천히 움직이기",
   "Ask before clicking and typing": "클릭과 입력 전에 확인",
+  "What the AI sees": "AI가 보는 화면",
+  Photo: "사진",
+  "Photo and video": "사진과 영상",
+  "With video, the AI also gets small pictures of the last seconds when something moves. It can follow videos, games and loading pages, but uses more of your plan.":
+    "영상을 선택하면 화면이 움직일 때 최근 몇 초의 작은 사진도 AI에 보냅니다. 영상, 게임, 로딩 중인 페이지를 따라갈 수 있지만 요금제 사용량이 늘어납니다.",
+  "Click whatever appears here": "여기에 나타나는 것을 클릭",
   "When off, the AI clicks, types and presses keys without asking. Press Esc to stop it.":
     "끄면 AI가 묻지 않고 클릭하고 입력합니다. 멈추려면 Esc를 누르세요.",
   "While working, Aviator moves to the tray. Use the shortcut to bring it back, or choose Stop from the tray.":

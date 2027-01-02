@@ -124,6 +124,8 @@ function saveConfig(config, prefs, storage, env = process.env) {
     slow: !!prefs.slow,
     askFirst: prefs.askFirst === true,
     shareControls: id !== "minicpm" && prefs.shareControls === true,
+    video:
+      typeof prefs.video === "boolean" ? prefs.video : config.video === true,
     localVoice:
       id === "chatgpt" && typeof prefs.localVoice === "boolean"
         ? prefs.localVoice

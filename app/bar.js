@@ -297,6 +297,9 @@ function release() {
   video.srcObject = null;
   frameCanvas.width = 0;
   opening = null;
+  watched = null;
+  clearInterval(film?.timer);
+  film = null;
 }
 function reset() {
   release();
@@ -668,8 +671,142 @@ function capture() {
   return opening;
 }
 const frameCanvas = document.createElement("canvas");
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function small(width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  return canvas;
+}
+// Learn what an area of the screen looks like, so that spot() can tell what pops
+// up in it. Positions go from 0 to 1000 across the whole screen.
+let watched;
+async function watchArea({ x, y, w, h, pointer, width }) {
+  const v = version;
+  const across = video.videoWidth / 1000,
+    down = video.videoHeight / 1000;
+  const from = [x * across, y * down, w * across, h * down];
+  const scale = Math.min(1, 320 / Math.max(from[2], from[3]));
+  const canvas = small(from[2] * scale, from[3] * scale);
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const motion = new Motion(canvas.width, canvas.height);
+  const grab = () => {
+    context.drawImage(video, ...from, 0, 0, canvas.width, canvas.height);
+    return context.getImageData(0, 0, canvas.width, canvas.height).data;
+  };
+  // Where the mouse pointer was. It is in the picture, and then it leaves.
+  const left = (place) =>
+    place &&
+    motion.forget(
+      (place.x * across - from[0]) * scale,
+      (place.y * down - from[1]) * scale,
+      (32 * video.videoWidth * scale) / width,
+      performance.now() + 120,
+    );
+  // A second is enough for an area that stands still.
+  for (let i = 0; i < 24 && (i < 11 || motion.moving); i++) {
+    if (v !== version) throw Error("Cancelled");
+    motion.learn(grab());
+    await pause(100);
+  }
+  motion.ready();
+  watched = {
+    motion,
+    grab,
+    left,
+    pointer,
+    place: (spot) => ({
+      x: (from[0] + spot.cx / scale) / across,
+      y: (from[1] + spot.cy / scale) / down,
+    }),
+  };
+}
+async function spot({ ms, left }) {
+  const v = version,
+    end = performance.now() + ms,
+    { motion, grab, place } = watched;
+  watched.left(left);
+  let last,
+    allSince = 0;
+  while (performance.now() < end) {
+    const now = performance.now();
+    const { spots, all } = motion.look(grab(), now);
+    allSince = all ? allSince || now : 0;
+    if (allSince && now - allSince > 400) return { all: true };
+    // Twice in a row, so that a flicker isn't a target.
+    const [first] = spots;
+    if (!all && first && last && touches(last, first)) {
+      motion.hold(first, now);
+      return place(first);
+    }
+    last = first;
+    await pause(25);
+    if (v !== version) throw Error("Cancelled");
+  }
+  return null;
+}
+// Small pictures of the last seconds, for an AI that only understands photos.
+let film;
+function shoot() {
+  if (!film || !display || !video.videoWidth) return;
+  const ratio = video.videoHeight / video.videoWidth;
+  const picture = small(480, 480 * ratio),
+    tiny = small(96, 96 * ratio);
+  picture
+    .getContext("2d")
+    .drawImage(video, 0, 0, picture.width, picture.height);
+  const context = tiny.getContext("2d", { willReadFrequently: true });
+  context.drawImage(picture, 0, 0, tiny.width, tiny.height);
+  film.shots.push({
+    at: performance.now(),
+    picture,
+    small: context.getImageData(0, 0, tiny.width, tiny.height).data,
+  });
+  if (film.shots.length > 13) film.shots.shift();
+}
+async function clip() {
+  const v = version;
+  if (!film) {
+    film = { shots: [], timer: setInterval(shoot, 400) };
+    shoot();
+    await pause(450);
+    // Something is moving, so it is worth another second.
+    if (v === version && highlights(film.shots).length) await pause(1250);
+  }
+  if (v !== version) throw Error("Cancelled");
+  const shots = highlights(film.shots);
+  film.shots = film.shots.slice(-1);
+  if (!shots.length) return null;
+  const now = performance.now(),
+    { width, height } = shots[0].picture,
+    columns = Math.min(3, shots.length);
+  const sheet = small(
+    width * columns,
+    height * Math.ceil(shots.length / columns),
+  );
+  const context = sheet.getContext("2d");
+  context.font = "bold 20px sans-serif";
+  context.textBaseline = "top";
+  shots.forEach(({ at, picture }, i) => {
+    const x = (i % columns) * width,
+      y = Math.floor(i / columns) * height;
+    const label = `${i + 1} · ${((now - at) / 1000).toFixed(1)} s ago`;
+    context.drawImage(picture, x, y);
+    context.fillStyle = "#000c";
+    context.fillRect(x, y, context.measureText(label).width + 16, 30);
+    context.fillStyle = "#fff";
+    context.fillText(label, x + 8, y + 5);
+  });
+  return {
+    url: sheet.toDataURL("image/jpeg", 0.72),
+    seconds: Math.max(1, Math.round((now - shots[0].at) / 1000)),
+  };
+}
 async function media(kind, arg) {
   await capture();
+  if (kind === "watch") return watchArea(arg);
+  if (kind === "spot") return spot(arg);
+  if (kind === "clip") return clip();
   if (kind === "record") {
     const parts = [];
     const blob = await new Promise((resolve, reject) => {

@@ -27,7 +27,9 @@ function needsReview(step, item) {
   if (step.action === "press") return !safeKey.test(step.text);
   if (step.action === "window")
     return /^close/.test(step.text) && !spoken(step);
-  return ["record", "copy_region", "type", "draw"].includes(step.action);
+  return ["record", "copy_region", "type", "draw", "catch"].includes(
+    step.action,
+  );
 }
 const mutates = (s) =>
   s.action.includes("click") ||

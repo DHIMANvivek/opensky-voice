@@ -203,8 +203,9 @@ const actions = [
   "wait",
   "confirm",
   "mail",
-  ...(hyprland ? ["window", "draw"] : []),
+  ...(hyprland ? ["window", "draw"] : ["catch", "watch"]),
 ];
+const longest = 20;
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
 const tool = {
@@ -245,8 +246,18 @@ const tool = {
             },
             seconds: {
               type: "number",
-              description: "Recording length, 1–15 seconds",
+              description: hyprland
+                ? "Recording length, 1–15 seconds"
+                : `Recording length, 1–15 seconds. For catch and watch, how long at most, 1–${longest} seconds`,
             },
+            ...(hyprland
+              ? {}
+              : {
+                  times: {
+                    type: "integer",
+                    description: "For catch: stop after this many clicks, 1–60",
+                  },
+                }),
           },
         },
       },
@@ -288,7 +299,18 @@ function validate(steps) {
     )
       throw Error("Record 1–15 seconds");
     if (
-      ["move", "label", "line", "box", "copy_region"].includes(a) ||
+      ["catch", "watch"].includes(a) &&
+      !(s.seconds >= 1 && s.seconds <= longest)
+    )
+      throw Error(`Expected 1–${longest} seconds for ${a}`);
+    if (
+      a === "catch" &&
+      s.times != null &&
+      !(Number.isInteger(s.times) && s.times >= 1 && s.times <= 60)
+    )
+      throw Error("Expected 1–60 times");
+    if (
+      ["move", "label", "line", "box", "copy_region", "catch"].includes(a) ||
       x != null ||
       y != null
     ) {
@@ -296,7 +318,8 @@ function validate(steps) {
         throw Error("Invalid position");
     }
     if (
-      ["box", "line", "copy_region"].includes(a) &&
+      (["box", "line", "copy_region", "catch"].includes(a) ||
+        (a === "watch" && x != null)) &&
       (![w, h].every((n) => Number.isFinite(n) && n > 0) ||
         x + w > 1000 ||
         y + h > 1000)

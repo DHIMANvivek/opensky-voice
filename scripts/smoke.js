@@ -532,12 +532,34 @@ app
     const crop=await media('crop',{x:0,y:0,w:500,h:500})
     const data=await media('record',1)
     release()
-    return [frame.slice(0,15),crop.slice(0,14),data.byteLength]
+    const plain=navigator.mediaDevices.getDisplayMedia
+    navigator.mediaDevices.getDisplayMedia=async()=>{
+      const canvas=document.createElement('canvas')
+      canvas.width=1000;canvas.height=1000
+      const ctx=canvas.getContext('2d'),began=performance.now()
+      setInterval(()=>{
+        ctx.fillStyle='#284'
+        ctx.fillRect(0,0,1000,1000)
+        ctx.fillStyle='#c62'
+        if(performance.now()-began>3000) ctx.fillRect(600,300,80,80)
+      },40)
+      return canvas.captureStream(24)
+    }
+    await media('watch',{x:100,y:100,w:800,h:800,width:1000})
+    const found=await media('spot',{ms:8000})
+    const gone=await media('spot',{ms:300})
+    release()
+    navigator.mediaDevices.getDisplayMedia=plain
+    return [frame.slice(0,15),crop.slice(0,14),data.byteLength,found,gone]
   })()`);
     bar.showInactive();
     assert.equal(proof[0], "data:image/jpeg");
     assert.equal(proof[1], "data:image/png");
     assert(proof[2] > 100);
+    const [, , , found, gone] = proof;
+    assert(Math.abs(found.x - 640) < 6 && Math.abs(found.y - 340) < 6);
+    assert.equal(gone, null, "The same target was found twice.");
+    console.log("A target that pops up was found once");
     // Route a synthetic screenshot through the real command without replacing
     // the user's clipboard. Verify the PNG carried by Electron's ClipboardItem.
     // This test records a canvas. Keep actual pointer and keyboard activity

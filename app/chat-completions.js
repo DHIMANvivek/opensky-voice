@@ -1,6 +1,6 @@
 const { Speech } = require("./speech");
 const { readMessage } = require("./chat-stream");
-const { instructions } = require("./realtime");
+const { instructions, clipNote } = require("./realtime");
 const { tool, validate, LocalCommands } = require("./commands");
 
 class ChatCompletions {
@@ -67,6 +67,8 @@ class ChatCompletions {
       for (let i = 0; i < 20; i++) {
         this.arm();
         this.status("Looking…");
+        const strip = await this.clip?.();
+        if (turn.signal.aborted) return;
         const url = await this.frame();
         if (turn.signal.aborted) return;
         const hint = this.observe && (await this.observe(url));
@@ -76,6 +78,12 @@ class ChatCompletions {
             ? { type: "text", text: "Updated screen after your actions." }
             : prompt,
           ...(hint ? [{ type: "text", text: hint }] : []),
+          ...(strip
+            ? [
+                { type: "text", text: clipNote(strip) },
+                { type: "image_url", image_url: { url: strip.url } },
+              ]
+            : []),
           { type: "image_url", image_url: { url } },
         ];
         messages.push({ role: "user", content });

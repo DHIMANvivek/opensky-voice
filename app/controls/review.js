@@ -69,7 +69,7 @@ function approve({ step, item, frame, signal, area }, tr) {
       "%, " +
       Math.round(step.y / 10) +
       "%"
-    : step.action === "record"
+    : ["record", "catch"].includes(step.action)
       ? step.seconds + " s"
       : step.action === "copy_region"
         ? tr("Replace the clipboard with a screenshot")
@@ -81,6 +81,7 @@ function approve({ step, item, frame, signal, area }, tr) {
       draw: "Draw",
       right_click: "Right-click",
       record: "Record screen",
+      catch: "Click whatever appears here",
       copy_region: "Copy screenshot",
       press: "Press keys",
       type: "Type text",
@@ -91,7 +92,7 @@ function approve({ step, item, frame, signal, area }, tr) {
   );
   const marker = click ? {} : null;
   let picture = click ? region(frame, step, marker).toDataURL() : null;
-  if (step.action === "copy_region") {
+  if (["copy_region", "catch"].includes(step.action)) {
     const image = region(frame, step),
       { width, height } = image.getSize();
     picture = image

@@ -309,6 +309,20 @@
               private text you can’t see.
             </p>
           </div>
+          <div id="videoOptions">
+            <label class="row" for="video">
+              What the AI sees
+              <select id="video" aria-describedby="videoHint">
+                <option value="photo">Photo</option>
+                <option value="video">Photo and video</option>
+              </select>
+            </label>
+            <p id="videoHint">
+              With video, the AI also gets small pictures of the last seconds
+              when something moves. It can follow videos, games and loading
+              pages, but uses more of your plan.
+            </p>
+          </div>
           <label for="preferences">Custom instructions</label>
           <textarea
             id="preferences"
@@ -352,6 +366,7 @@
     </main>
     <script src="i18n.js"></script>
     <script src="markdown.js"></script>
+    <script src="motion.js"></script>
     <script src="bar.js"></script>
     <script src="gateway-url.js"></script>
     <script src="drag.js"></script>

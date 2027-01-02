@@ -329,6 +329,7 @@ function settings() {
     slow: !!config.slow,
     askFirst: config.askFirst === true,
     shareControls: config.shareControls === true,
+    video: config.video === true,
     pointerMode: pointerMode(config.pointerMode),
     speed: config.speed || "",
     shortcut,
@@ -974,6 +975,67 @@ async function execute(steps, localOnly) {
       await delay(400);
       continue;
     }
+    if (a === "watch" || a === "catch") {
+      if (visibility.park()) await delay(55);
+      const area = s.x == null ? { x: 0, y: 0, w: 1000, h: 1000 } : s;
+      const front = await guard.window?.();
+      const at = ({ x, y }) => ({
+        x: ((x - bounds.x) * 1000) / bounds.width,
+        y: ((y - bounds.y) * 1000) / bounds.height,
+      });
+      await media("watch", { ...area, width: bounds.width });
+      // The pointer may be in the picture. Its first place has to be learned
+      // again when it leaves, and so has any place where it stayed for long.
+      let left = null,
+        came = -Infinity,
+        clicks = 0,
+        reason = "";
+      const began = performance.now();
+      const end = began + s.seconds * 1000;
+      while (clicks < (s.times ?? 60)) {
+        const ms = end - performance.now();
+        const spot = ms > 0 && (await media("spot", { ms, left }));
+        if (token !== epoch) throw Error("Cancelled");
+        if (a === "watch") {
+          reason = spot
+            ? `Something changed after ${((performance.now() - began) / 1000).toFixed(1)} seconds.`
+            : `Nothing changed in ${s.seconds} seconds.`;
+          break;
+        }
+        if (!spot) break;
+        if (spot.all) {
+          reason = " It stopped early, because the whole area changed.";
+          break;
+        }
+        if (front !== (await guard.window?.())) {
+          reason = " It stopped early, because another window came up.";
+          break;
+        }
+        await check();
+        left = performance.now() - came > 1200 ? at(last) : null;
+        came = performance.now();
+        last = place([spot.x, spot.y]);
+        last = { x: Math.round(last.x), y: Math.round(last.y) };
+        await driver.move(mac ? last : screen.dipToScreenPoint(last));
+        await delay(12);
+        const current = await check();
+        if (process.platform === "win32")
+          alignWindowsPointer(last, current, screen, driver.move, mode);
+        await driver.click(last, "left", 1);
+        clicks++;
+      }
+      result =
+        (a === "watch"
+          ? reason
+          : (clicks
+              ? `Clicked ${clicks} ${clicks === 1 ? "thing" : "things"} that appeared in the area.`
+              : "Nothing appeared in the area, so nothing was clicked.") +
+            reason) + " Check the new image.";
+      guard.elsewhere();
+      if (index < steps.length - 1)
+        result += " The steps after this one did not run.";
+      break;
+    }
     if (mac && !systemPreferences.isTrustedAccessibilityClient(false))
       throw Error(inputHelp);
     if (s.x != null && (a === "move" || pointerInput)) {
@@ -1208,6 +1270,16 @@ function connect() {
     observe: (frame, share = true) =>
       guard.observe(frame, share && config.shareControls === true),
     point: (text) => guard.point(text),
+    // What moved in the last seconds, if the person wants the AI to see it.
+    clip: async () => {
+      if (config.video !== true || driver.hypr) return null;
+      const token = epoch;
+      prepare();
+      await settled;
+      if (token !== epoch || reviewing()) return null;
+      const strip = await media("clip");
+      return token === epoch && !reviewing() ? strip : null;
+    },
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
     done: replied,

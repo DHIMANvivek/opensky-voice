@@ -24,6 +24,10 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 | Gemini Live · Google AI Studio | Google receives your microphone audio and updates from your primary screen throughout a listening session. |
 | Gemini Live · OpenRouter | OpenRouter and Google receive the same kinds of audio and screen updates. |
 
+**Video.** With **Settings → Preferences → What the AI sees → Photo and video**, ChatGPT, Claude, OpenRouter, Vercel and custom APIs also receive one sheet with up to six small pictures of the last seconds, but only while Aviator works on your request and only if something moved. It’s off by default.
+
+**Quick reactions.** For `catch`, the AI names an area and a time of up to 20 seconds, and Aviator clicks whatever appears there without asking the AI each time. The pictures for this stay on your computer. It stops when another window comes to the front, when the whole area changes, and when you press Esc. With **Ask before clicking and typing**, you approve the area first.
+
 **Backups.** If the connection you chose is rate limited, signed out or silent, this version sends the same request, with a screenshot, to the next one it finds: ChatGPT through Codex, Claude through Claude Code, then services with a saved key. This also applies when you chose a local model.
 
 ### Custom gateways

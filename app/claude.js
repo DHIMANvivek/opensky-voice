@@ -44,6 +44,13 @@ function command() {
   for (const dir of folders.filter(Boolean)) {
     const file = join(dir, win ? "claude.exe" : "claude");
     if (existsSync(file)) return file;
+    // On Windows npm puts only scripts in its folder, and those can't be started
+    // without a shell. The program itself is inside the package.
+    const installed = join(
+      ...[dir, "node_modules", "@anthropic-ai", "claude-code", "bin"],
+      "claude.exe",
+    );
+    if (win && existsSync(installed)) return installed;
   }
   throw Error("Install Claude Code, then reopen Settings.");
 }

@@ -127,6 +127,10 @@ function windows() {
   return {
     active,
     focus,
+    // Windows only lets a program take the keyboard if it handled the latest
+    // input. A mouse event that does nothing counts, so the bar can open from
+    // the talk key, which is read without receiving it.
+    allowFocus: () => send(1, Buffer.alloc(40), 40),
     typing: () => windowsTyping(held),
     move: (p) => {
       if (!move(p.x, p.y)) throw Error("Windows could not move the pointer.");

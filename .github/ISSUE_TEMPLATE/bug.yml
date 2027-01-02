@@ -5,13 +5,13 @@ body:
     attributes:
       value: |
         Please use sample data and remove private prompts, screenshots and keys.
-        [Report security issues privately](https://github.com/saadkamal/opensky/security/advisories/new).
+        [Report security issues privately](https://github.com/DHIMANvivek/opensky-voice/security/advisories/new).
   - type: input
     id: environment
     attributes:
-      label: Which version of Opensky and which desktop are you using?
+      label: Which version of Aviator and which desktop are you using?
       description: Include your OS, processor architecture, desktop session and display scale if you know them.
-      placeholder: Opensky 0.6.0, Omarchy, x64, Hyprland, one display at 125%
+      placeholder: Aviator 0.8.0, Omarchy, x64, Hyprland, one display at 125%
     validations:
       required: true
   - type: dropdown
@@ -21,6 +21,7 @@ body:
       options:
         - Built-in command
         - ChatGPT subscription · Codex
+        - Claude subscription · Claude Code
         - Gemini Live · Google AI Studio
         - Gemini Live · OpenRouter
         - OpenAI API · Realtime

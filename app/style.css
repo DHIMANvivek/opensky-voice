@@ -418,6 +418,7 @@ p {
 textarea {
   resize: none;
 }
+#askFirst,
 #shareControls,
 #slow {
   width: 17px;

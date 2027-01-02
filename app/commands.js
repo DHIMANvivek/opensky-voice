@@ -1,3 +1,5 @@
+const { existsSync } = require("node:fs");
+const { win32 } = require("node:path");
 const { quickCommand } = require("./languages");
 const { shortcut } = require("./shortcuts");
 const { strokes } = require("./pointer");
@@ -30,6 +32,16 @@ const programs = {
   notepad: ["TextEdit", "notepad.exe"],
 };
 const appNames = [...Object.keys(programs), ...folders];
+// Windows finds its own programs by name. Chrome's installer doesn't add Chrome
+// to the PATH, so look where it puts it.
+function windowsProgram(file, env = process.env, exists = existsSync) {
+  if (file !== "chrome.exe") return file;
+  const found = [env.ProgramFiles, env["ProgramFiles(x86)"], env.LOCALAPPDATA]
+    .filter(Boolean)
+    .map((root) => win32.join(root, "Google", "Chrome", "Application", file))
+    .find((path) => exists(path));
+  return found || file;
+}
 // Linux can also open anything in the app launcher, by its name there.
 const linuxApp = (name, platform = process.platform) => {
   if (platform !== "linux") return;
@@ -297,6 +309,7 @@ module.exports = {
   local,
   LocalCommands,
   programs,
+  windowsProgram,
   folders,
   validate,
   spoken: (step) => spokenSteps.has(step),

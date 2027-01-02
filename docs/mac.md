@@ -1,6 +1,6 @@
 # Aviator on a Mac
 
-Aviator runs on macOS 12 or later, on Apple silicon and Intel Macs. Everything from Opensky works as before, and this version adds hold to talk with local Whisper, the small bar and the AI picker. Drawing with the mouse button held and the `window` commands are only on Hyprland.
+Aviator runs on macOS 13 or later, on Apple silicon and Intel Macs. Everything from Opensky works as before, and this version adds hold to talk with local Whisper, the small bar and the AI picker. Drawing with the mouse button held and the `window` commands are only on Hyprland.
 
 ## 1. Run it
 
@@ -21,7 +21,17 @@ To have an app of its own instead, build it on your Mac:
 npm run dist:mac
 ```
 
-Move `dist/mac-arm64/Opensky.app` (`dist/mac/Opensky.app` on an Intel Mac) to Applications and open it. The build is signed for this Mac only, so macOS asks for the permissions again after every new build. If a switch in Privacy & Security is on but doesn’t work, remove the old Opensky entry with **−** and allow it again.
+Move `dist/mac-arm64/Aviator.app` (`dist/mac/Aviator.app` on an Intel Mac) to Applications and open it. The build is signed for this Mac only, so macOS asks for the permissions again after every new build. If a switch in Privacy & Security is on but doesn’t work, remove the old Aviator or Opensky entry with **−** and allow it again.
+
+### Or download it
+
+On Apple silicon you can skip the steps above. Get the `.dmg` from the [release page](https://github.com/DHIMANvivek/opensky-voice/releases/latest), open it and drag Aviator to Applications.
+
+The download isn’t notarized by Apple, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down to **Security** and choose **Open Anyway** next to Aviator. Only do this with a file from the release page. To be sure that it is complete and unchanged, compare it with `SHA256SUMS`:
+
+```sh
+shasum -a 256 ~/Downloads/Aviator-*.dmg
+```
 
 ## 2. Allow access
 
@@ -66,7 +76,7 @@ Then start it, and leave it running while you use Aviator:
 
 ## If something doesn’t work
 
-- **Holding the key does nothing.** Allow Opensky, or your terminal when you run it from source, in **Privacy & Security → Accessibility** and **Input Monitoring**, then quit and reopen it. The microphone button works either way.
+- **Holding the key does nothing.** Allow Aviator, or your terminal when you run it from source, in **Privacy & Security → Accessibility** and **Input Monitoring**, then quit and reopen it. The microphone button works either way.
 - **“Local Whisper disconnected.”** Start `whisper-server` as shown above. Check that nothing else uses port 8178, or set `OPENSKY_WHISPER_PORT`.
 - **It hears you but gets words wrong.** Set your language in **Settings → Connection → Language**, and use the large model.
-- **Check this Mac.** `npm run check:mac` checks that macOS answers what hold to talk asks. After `npm run dist:mac`, `npm run check:mac -- dist/mac-arm64/Opensky.app` also starts the app and checks that it keeps running.
+- **Check this Mac.** `npm run check:mac` checks that macOS answers what hold to talk asks. After `npm run dist:mac`, `npm run check:mac -- dist/mac-arm64/Aviator.app` also starts the app and checks that it keeps running.

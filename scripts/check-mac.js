@@ -1,8 +1,10 @@
-// Run on a Mac: node scripts/check-mac.js [path/to/Opensky.app]
+// Run on a Mac: node scripts/check-mac.js [path/to/Aviator.app]
 // Checks that macOS answers the keyboard questions hold to talk asks, then,
 // given a built app, that it starts and keeps running.
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
+const { mkdtempSync, rmSync, existsSync } = require("node:fs");
+const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const { quartz, watchTalk } = require("../app/mac-keys");
@@ -37,9 +39,13 @@ async function launch(app) {
     .split("/")
     .pop()
     .replace(/\.app$/, "");
-  const child = spawn(join(app, "Contents", "MacOS", name), [], {
-    env: { ...process.env, ELECTRON_ENABLE_LOGGING: "1" },
-  });
+  // A profile of its own. With yours, the app could start listening by itself.
+  const profile = mkdtempSync(join(tmpdir(), "opensky-launch-"));
+  const child = spawn(
+    join(app, "Contents", "MacOS", name),
+    ["--user-data-dir=" + profile],
+    { env: { ...process.env, ELECTRON_ENABLE_LOGGING: "1" } },
+  );
   let output = "";
   child.stdout.on("data", (d) => (output += d));
   child.stderr.on("data", (d) => (output += d));
@@ -47,6 +53,9 @@ async function launch(app) {
   const early = await Promise.race([exited, wait(15000, "running")]);
   child.kill();
   await exited;
+  const isolated = existsSync(join(profile, "Local State"));
+  rmSync(profile, { recursive: true, force: true });
+  assert(isolated, "The app did not use the temporary profile.");
   if (early !== "running") {
     console.error(output);
     throw Error(`The app quit after starting (code ${early}).`);

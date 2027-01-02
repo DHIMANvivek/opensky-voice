@@ -1,11 +1,12 @@
-> **Aviator** is a personal edition of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT), with hold-to-talk for Hyprland and macOS, its own logo and a green theme. The command is still `opensky`. On a Mac, hold right Option to talk: see the [Mac guide](docs/mac.md).
+> **Aviator** is an edition of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT), with hold-to-talk for Hyprland, macOS and Windows, its own logo and a green theme. It is made by [Vivek Dhiman](https://github.com/DHIMANvivek) and isn’t affiliated with Opensky, OpenAI, Anthropic or Google. The command is still `opensky`. [Download Aviator](#download). On a Mac, hold right Option to talk: see the [Mac guide](docs/mac.md). On Windows, hold right Ctrl: see the [Windows guide](docs/windows.md).
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/"><img src="docs/banner.png" width="100%" alt="Opensky — Your desktop, by voice or text."></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/saadkamal/opensky/actions/workflows/ci.yml"><img alt="Build and test" src="https://github.com/saadkamal/opensky/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/mac.yml"><img alt="Mac build and test" src="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/mac.yml/badge.svg"></a>
+  <a href="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/windows.yml"><img alt="Windows build and test" src="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/windows.yml/badge.svg"></a>
   <a href="https://github.com/saadkamal/opensky/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/saadkamal/opensky?include_prereleases&amp;color=2768ed&amp;label=download"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1767d6"></a>
   <a href="docs/linux.md"><img alt="Omarchy setup" src="https://img.shields.io/badge/Omarchy-Hyprland-165d74"></a>
@@ -54,6 +55,25 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 
 ## Download
 
+### Aviator
+
+Get the newest version and its `SHA256SUMS` from the [release page](https://github.com/DHIMANvivek/opensky-voice/releases/latest).
+
+| Desktop | File | First launch |
+| --- | --- | --- |
+| macOS 13 or later · Apple silicon | `Aviator-…-mac-arm64.dmg` | Drag Aviator to Applications and open it. macOS blocks it once, because the app isn’t notarized by Apple: [what to do](docs/mac.md#or-download-it). |
+| Linux · x64, Hyprland or X11 | `Aviator-…-linux-x64.AppImage` or `.tar.gz` | Install the [desktop tools](docs/linux.md) first. |
+| Windows 10 or 11 · x64 | `Aviator-…-win-x64-Setup.exe` or `.zip` | New in 0.8.0. Windows warns you, because the app isn’t signed: [what to do](docs/windows.md#1-install-it). |
+| Intel Mac | – | [Run it from source](docs/mac.md). |
+
+**Aviator clicks, types and runs commands without asking.** To approve every step instead, turn on **Settings → Preferences → Ask before clicking and typing**. [What leaves your computer?](SECURITY.md)
+
+Aviator keeps its settings in the same folder as Opensky, so the two can’t run at the same time.
+
+### The original Opensky
+
+These are the downloads by Saad Kamal, without the changes in this version.
+
 [Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Build from source](#build-from-source)
 
 | Desktop | Download | First launch |
@@ -62,19 +82,21 @@ I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/mo
 | Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
 | Linux · x64 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
 
-We signed the Mac and Windows downloads. Apple notarized the Mac app and disk image.
+The Opensky project signed these Mac and Windows downloads. Apple notarized its Mac app and disk image.
 
 **Using voice on Mac?** Use the current Mac download. Open **Settings → Permissions → Microphone** and click **Allow**. If the button says **Settings**, enable Opensky in **Privacy & Security → Microphone**, then quit and reopen the app. Choose a model marked **Voice** or **Live audio + video** in **Connection**.
 
 **Using this version on a Mac?** Follow the [Mac guide](docs/mac.md) to run it from source or build the app, and to start local Whisper for hold to talk.
 
+**Using this version on Windows?** Follow the [Windows guide](docs/windows.md) to install it and to start local Whisper for hold to talk.
+
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
 
 ### Updates
 
-If you’re on Windows 0.6.0, quit Opensky from the tray and run the latest installer once. On Windows, Mac and Linux AppImage, choose **Check for Updates** from the tray or **Settings → Preferences**. Opensky asks before downloading and again before restarting. To hear about new releases automatically, turn on **Check GitHub daily for updates**.
+If you’re on Windows 0.6.0, quit Opensky from the tray and run the latest installer once. Aviator finds its own updates: choose **Check for Updates** from the tray or **Settings → Preferences**. The Linux AppImage and the Windows installer can install them. On a Mac the release page opens, and you replace the app yourself. Opensky asks before downloading and again before restarting. To hear about new releases automatically, turn on **Check GitHub daily for updates**.
 
-Keep the AppImage in a folder you can write to. The Linux archive and source builds open the release page for manual updates.
+Keep the AppImage in a folder you can write to. The Linux archive and source builds open the release page for manual updates. If you started from the Windows ZIP, an update installs Aviator the way Setup does.
 
 ## Shopping by voice
 
@@ -277,8 +299,8 @@ I ran `label` 20 times on an Apple Silicon Mac with the bar already open. The me
 Use Node.js 24 and npm. On Linux, install the [desktop tools](docs/linux.md) first.
 
 ```sh
-git clone https://github.com/saadkamal/opensky.git
-cd opensky
+git clone https://github.com/DHIMANvivek/opensky-voice.git
+cd opensky-voice
 npm ci
 npm start
 ```
@@ -294,7 +316,7 @@ npm start
 | `npm run dist` | Build installers and archives for your platform. |
 | `npm run test:local -- ollama` | [Test a local model](docs/latency.md#local-models) on the sample screenshots. |
 
-If you try Opensky on a new desktop, I’d love to hear which shortcuts worked and whether the clicks landed where you expected. [Report a bug](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) or [find your way around the code](CONTRIBUTING.md).
+If you try Opensky on a new desktop, I’d love to hear which shortcuts worked and whether the clicks landed where you expected. [Report a bug](https://github.com/DHIMANvivek/opensky-voice/issues/new?template=bug.yml) or [find your way around the code](CONTRIBUTING.md).
 
 ## License
 

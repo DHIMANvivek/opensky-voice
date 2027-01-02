@@ -1,6 +1,6 @@
 # Contributing to Opensky
 
-If a click lands a few pixels off on your display or Opensky cuts you off mid-sentence, I’d like to hear about it. A [bug report](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) with a command I can try is a good place to start.
+If a click lands a few pixels off on your display or Opensky cuts you off mid-sentence, I’d like to hear about it. A [bug report](https://github.com/DHIMANvivek/opensky-voice/issues/new?template=bug.yml) with a command I can try is a good place to start.
 
 ## Run a local copy
 
@@ -48,11 +48,11 @@ Edit the [article](docs/inside-opensky/README.md) and run `npm run post` to rebu
 
 ## Package a build
 
-Run `npm run dist -- --publish never` on the OS and architecture you’re targeting. For Linux x64, you can use `npm run dist:linux`. Building on the target OS lets npm install the correct optional Koffi binary. The packaging check flags unexpected top-level files and missing native binaries on macOS and Windows.
+Run `npm run dist -- --publish never` on the OS and architecture you’re targeting. For Linux x64, you can use `npm run dist:linux`, and for Windows x64 `npm run dist:win`. Building on the target OS lets npm install the correct optional Koffi binary. The packaging check flags unexpected top-level files and missing native binaries on macOS and Windows.
 
-For release checks, use `npm run verify:mac -- path/to/Opensky.zip` on a Mac. The [Windows workflow](.github/workflows/verify-downloads.yml) checks the signer, installs Setup, compares the files with the portable ZIP and uninstalls on a clean runner. Forks should set their own publisher in that workflow.
+For release checks, use `npm run verify:mac -- path/to/Opensky.zip` on a Mac. On Windows, `npm run check:windows -- path\to\Aviator.exe` presses the talk key, starts the app and opens its bar. The [Windows workflow](.github/workflows/windows.yml) also installs Setup, checks the installed app and uninstalls it on a clean runner.
 
-To publish updates, attach the final packages and the matching platform metadata (`latest-mac.yml`, `latest-linux.yml` or `latest.yml`) to the same stable `vX.Y.Z` release. Check filenames, sizes and SHA-512 digests against the final files after signing, notarization and stapling. Update the download links in the main and translated READMEs together.
+Pushing a tag such as `v0.8.0` runs the [release workflow](.github/workflows/release.yml). It builds and checks all three systems, then publishes them with [these notes](packaging/release-notes.md). To publish by hand instead, attach the final packages and the matching platform metadata (`latest-mac.yml`, `latest-linux.yml` or `latest.yml`) to the same stable `vX.Y.Z` release. Check filenames, sizes and SHA-512 digests against the final files after signing, notarization and stapling. Update the download links in the main and translated READMEs together.
 
 Keep signing credentials out of the repository. For a fork, change the app ID, branding, publisher and update destinations in [package.json](package.json) and [app/updates.js](app/updates.js) before distributing builds.
 

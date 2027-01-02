@@ -7,6 +7,8 @@ const { setTimeout: wait } = require("node:timers/promises");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-gallery-"));
 app.setPath("userData", dir);
 app.getPreferredSystemLanguages = () => ["en-US"];
+// Started from a script, Electron would answer with its own version.
+app.getVersion = () => require("../package.json").version;
 for (const name of [
   "OPENAI_API_KEY",
   "AI_GATEWAY_API_KEY",

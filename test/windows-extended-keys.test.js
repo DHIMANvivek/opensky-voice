@@ -77,3 +77,10 @@ test("Windows marks navigation keys as extended so Shift survives Num Lock", () 
   for (const { vk, flags } of events())
     assert.ok(vk === 0 && (flags === 4 || flags === 6));
 });
+
+test("before taking the keyboard, Windows sees one event that does nothing", () => {
+  driver.allowFocus();
+  const [event] = sent.splice(0);
+  // INPUT_MOUSE without a movement, a button or the wheel.
+  assert.deepEqual(event, Buffer.alloc(40));
+});

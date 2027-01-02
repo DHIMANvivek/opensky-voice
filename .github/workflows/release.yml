@@ -1,0 +1,76 @@
+# Builds the downloads for a version tag such as v0.8.0 and publishes them. This
+# only happens when every system passed its checks. The text of the release is
+# packaging/release-notes.md, so update that before you push a tag.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, script: "dist:mac" }
+          - { os: ubuntu-latest, script: "dist:linux" }
+          - { os: windows-latest, script: "dist:win" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check that the tag and package.json name the same version
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run audit:deps
+      - run: npm run check
+      - run: npm run ${{ matrix.script }}
+      - name: Start the Mac app
+        if: runner.os == 'macOS'
+        run: npm run check:mac -- dist/mac-arm64/Aviator.app
+      - name: Start the Windows app
+        if: runner.os == 'Windows'
+        run: npm run check:windows -- dist/win-unpacked/Aviator.exe
+      # latest-mac.yml stays out on purpose. Without an Apple Developer ID a Mac
+      # can't install an update by itself, so the app opens the release page.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            dist/Aviator-*.dmg
+            dist/Aviator-*.zip
+            dist/Aviator-*.AppImage
+            dist/Aviator-*.tar.gz
+            dist/Aviator-*-Setup.exe
+            dist/latest-linux.yml
+            dist/latest.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: sha256sum Aviator-* > SHA256SUMS
+        working-directory: files
+      - name: Publish the release
+        working-directory: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY"
+          --verify-tag --notes-file ../packaging/release-notes.md --title "Aviator ${GITHUB_REF_NAME#v}"

@@ -685,6 +685,8 @@ sky.on("ui", async (name, data) => {
   }
   switch (name) {
     case "setup":
+      // It wasn't sent. It waits in the text area instead.
+      said("");
       input.value = data;
       refresh();
       if ($("settings").hidden) $("gear").click();

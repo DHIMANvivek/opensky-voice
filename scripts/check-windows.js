@@ -5,7 +5,7 @@
 // alone meanwhile.
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
-const { mkdtempSync, rmSync, existsSync, writeFileSync } = require("node:fs");
+const { mkdtempSync, readdirSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
@@ -148,7 +148,8 @@ async function launch(app) {
     child.kill();
     await exited;
   }
-  const isolated = existsSync(join(profile, "Local State"));
+  // Windows ends the app at once, and some of its files may not be saved yet.
+  const isolated = readdirSync(profile).length > 1;
   // Windows can hold on to the files for a moment after the app has closed.
   rmSync(profile, {
     recursive: true,

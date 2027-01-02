@@ -17,6 +17,9 @@ const { build } = require("../package.json");
     [
       require.resolve("electron-builder/cli.js"),
       ...["--win", "nsis", "zip", "--x64", "--publish", "never"],
+      // Setup names its folder after this. Opensky uses "opensky", and two apps
+      // in one folder would overwrite and uninstall each other.
+      "--config.extraMetadata.name=aviator",
     ],
     { env, stdio: "inherit" },
   ).on("exit", (code) => (process.exitCode = code ?? 1));

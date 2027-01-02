@@ -26,6 +26,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The download from GitHub sometimes fails, so try it more than once.
+      - name: Get Electron
+        shell: bash
+        run: for i in 1 2 3 4; do npx install-electron --no && exit; sleep 15; done; exit 1
       - run: node scripts/ci.js check
       - run: node scripts/ci.js check:windows
         if: ${{ !cancelled() }}
@@ -39,9 +43,11 @@ jobs:
         run: |
           $setup = Get-ChildItem dist/Aviator-*-win-x64-Setup.exe | Select-Object -First 1
           Start-Process $setup.FullName -ArgumentList '/S' -Wait
-          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter Aviator.exe | Select-Object -First 1
+          $app = Get-Item "$env:LOCALAPPDATA/Programs/aviator/Aviator.exe"
           if (-not $app) { throw 'Setup did not install Aviator.exe' }
           node scripts/ci.js check:windows $app.FullName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $uninstall = Get-ChildItem $app.DirectoryName -Filter 'Uninstall*.exe' | Select-Object -First 1
           Start-Process $uninstall.FullName -ArgumentList '/S' -Wait
+          for ($i = 0; (Test-Path $app.FullName) -and $i -lt 30; $i++) { Start-Sleep 1 }
+          if (Test-Path $app.FullName) { throw 'The uninstaller left Aviator.exe behind' }

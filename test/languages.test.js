@@ -172,8 +172,8 @@ test("the language index links every translated README and its examples work", (
   }
 });
 
-test("README demo cards link the play previews to their own players", () => {
-  for (const file of ["../../README.md", ...guides]) {
+test("translated READMEs link the play previews to their own players", () => {
+  for (const file of guides) {
     const page = readFileSync(join(root, file), "utf8");
     for (const [demo, anchor] of [
       ["shopping", "demo"],

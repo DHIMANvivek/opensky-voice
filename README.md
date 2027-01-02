@@ -34,14 +34,14 @@
 Some commands, such as `scroll down` and `open downloads`, [work without any AI](#local-commands).
 
 <p align="center">
-  <a href="https://www.webutilspro.com/aviator#film"><img src="docs/film.jpg" width="100%" alt="Watch the film: a flight search, a reminder, a label on the right button, and how to install Aviator on a Mac"></a><br>
-  <a href="https://www.webutilspro.com/aviator#film"><strong>Watch the film</strong></a>, 88 seconds with sound: what Aviator does, and how to install it on a Mac.
+  <a href="https://www.webutilspro.com/aviator#film"><img src="docs/film.gif" width="100%" alt="Three scenes: Aviator finds the cheapest flight from a typed request, sets a spoken reminder, and puts a label on the button that exports a PDF"></a><br>
+  <a href="https://www.webutilspro.com/aviator#film"><strong>▶ Watch the whole film with sound</strong></a> · 88 seconds, with the setup on a Mac. The screens are re-created, and the waiting times are shorter than in real use.
 </p>
+
+**Aviator uses [Opensky](https://github.com/saadkamal/opensky)** by Saad Kamal and contributors, under the [MIT License](LICENSE). We added hold to talk on Mac, Windows and Hyprland, backup models, a smaller bar and its own look. [More about Opensky](#built-on-opensky).
 
 > [!WARNING]
 > **Aviator clicks, types and runs commands without asking.** To approve each step instead, turn on **Settings → Preferences → Ask before clicking and typing**. Close private windows first: the AI you choose receives pictures of your screen. [What leaves your computer?](SECURITY.md)
-
-Aviator is based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors. It adds hold to talk on Mac, Windows and Hyprland, backup models, a smaller bar and its own look. [More about Opensky](#built-on-opensky).
 
 ## Download
 
@@ -246,17 +246,9 @@ It’s open source too, and [anyone can add a tool](https://github.com/DHIMANviv
 
 ## Built on Opensky
 
-Aviator started as a copy of [Opensky](https://github.com/saadkamal/opensky), by Saad Kamal and contributors. Their work is the base of this app. These two videos are theirs too, recorded on Linux. They show Opensky, so the bar looks different.
+Aviator started as a copy of [Opensky](https://github.com/saadkamal/opensky), by Saad Kamal and contributors. Their work is the base of this app, and most of the code is theirs. They share it under the MIT License, and their copyright notice stays in our [LICENSE](LICENSE).
 
-**Shopping by voice** · 33 seconds
-
-[![Watch the 33-second Opensky demo of shopping by voice on Linux](docs/demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
-
-**From a game of 2048 to a new wallpaper** · 3 minutes 40 seconds
-
-[![Play the 3 minute 40 second Opensky desktop demo on Linux](docs/demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
-
-The pauses are cut, and the voice was added later. [How they were recorded](https://saadkamal.github.io/opensky/#recording) · [How Opensky works inside](https://saadkamal.github.io/opensky/inside-opensky/) · [Opensky’s guide in 74 languages](docs/languages/README.md)
+To see the original, visit [Opensky’s own website](https://saadkamal.github.io/opensky/), with its videos and [how it works inside](https://saadkamal.github.io/opensky/inside-opensky/). [Opensky’s guide in 74 languages](docs/languages/README.md)
 
 <details>
 <summary>Download the original Opensky instead</summary>

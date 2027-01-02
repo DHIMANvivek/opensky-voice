@@ -33,6 +33,11 @@
 
 Some commands, such as `scroll down` and `open downloads`, [work without any AI](#local-commands).
 
+<p align="center">
+  <a href="https://www.webutilspro.com/aviator#film"><img src="docs/film.jpg" width="100%" alt="Watch the film: a flight search, a reminder, a label on the right button, and how to install Aviator on a Mac"></a><br>
+  <a href="https://www.webutilspro.com/aviator#film"><strong>Watch the film</strong></a>, 88 seconds with sound: what Aviator does, and how to install it on a Mac.
+</p>
+
 > [!WARNING]
 > **Aviator clicks, types and runs commands without asking.** To approve each step instead, turn on **Settings → Preferences → Ask before clicking and typing**. Close private windows first: the AI you choose receives pictures of your screen. [What leaves your computer?](SECURITY.md)
 

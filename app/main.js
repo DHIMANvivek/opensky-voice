@@ -280,7 +280,7 @@ const guard = new Guard({
   },
   patchMatches,
   asks: () => config.askFirst === true,
-  window: driver.hypr ? () => driver.activeWindow() : null,
+  window: driver.hypr || !linux ? () => driver.activeWindow() : null,
 });
 const permissionState = () =>
   permissions(process.platform, systemPreferences, driver.hypr);
@@ -854,13 +854,12 @@ async function execute(steps, localOnly) {
         }
       }
     }
-    // The page changed under the place to click, and nothing was clicked. That is
-    // no reason to give up: show the model the new picture and let it go on.
+    // The page changed under the place to click, or a button didn't answer. That
+    // is no reason to give up: show the model the new picture and let it go on.
     const again = (error) => {
       if (!(error instanceof Moved) || token !== epoch) throw error;
       guard.elsewhere();
-      result =
-        "Not clicked: that place looked different by now, so the page may have still been loading or a video was playing. Nothing after it ran. Find the target in the new image and continue.";
+      result = error.hint;
     };
     let before = {};
     try {

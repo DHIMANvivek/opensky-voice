@@ -38,6 +38,53 @@ const keys = {
   (code, i) => (keys[i] = [code, 48 + i]),
 );
 
+// The number of the window in front, without its title or its program's name.
+// Small ones such as a page's status line come and go, so they don't count.
+function frontWindow(lib) {
+  const utf8 = 0x08000100,
+    int64 = 4;
+  const list = lib.func("void *CGWindowListCopyWindowInfo(uint32_t, uint32_t)");
+  const count = lib.func("long CFArrayGetCount(void *)");
+  const at = lib.func("void *CFArrayGetValueAtIndex(void *, long)");
+  const value = lib.func("void *CFDictionaryGetValue(void *, void *)");
+  const number = lib.func("bool CFNumberGetValue(void *, long, void *)");
+  const rect = lib.func(
+    "bool CGRectMakeWithDictionaryRepresentation(void *, void *)",
+  );
+  const string = lib.func(
+    "void *CFStringCreateWithCString(void *, const char *, uint32_t)",
+  );
+  const release = lib.func("void CFRelease(void *)");
+  const key = (name) => string(null, "kCGWindow" + name, utf8);
+  const id = key("Number"),
+    layer = key("Layer"),
+    owner = key("OwnerPID"),
+    bounds = key("Bounds");
+  const out = Buffer.alloc(8),
+    size = new Float64Array(4);
+  const read = (window, name) => {
+    const ref = value(window, name);
+    return ref && number(ref, int64, out) ? Number(out.readBigInt64LE()) : null;
+  };
+  return () => {
+    // On the screen, without the desktop, from front to back.
+    const all = list(1 | 16, 0);
+    if (!all) return "";
+    try {
+      for (let i = 0; i < count(all); i++) {
+        const window = at(all, i);
+        if (read(window, layer) !== 0 || read(window, owner) === process.pid)
+          continue;
+        const area = value(window, bounds);
+        if (area && rect(area, size) && size[2] >= 200 && size[3] >= 120)
+          return String(read(window, id));
+      }
+      return "";
+    } finally {
+      release(all);
+    }
+  };
+}
 function quartz() {
   const lib = ffi.load(
     "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices",
@@ -67,6 +114,7 @@ function quartz() {
   const idle = lib.func(
     "double CGEventSourceSecondsSinceLastEventType(int, uint32_t)",
   );
+  const windows = frontWindow(lib);
   const emit = (e) => {
     post(0, e);
     release(e);
@@ -79,6 +127,7 @@ function quartz() {
     own = performance.now();
   };
   return {
+    activeWindow: async () => windows(),
     typing(within = 32) {
       const age = idle(1, 10) * 1000;
       return age < within && performance.now() - age > own + 30;
@@ -137,6 +186,11 @@ function windows() {
   return {
     active,
     focus,
+    // Handles are only compared, never followed.
+    activeWindow: async () => {
+      const window = active();
+      return window ? String(ffi.address(window)) : "";
+    },
     // Windows only lets a program take the keyboard if it handled the latest
     // input. A mouse event that does nothing counts, so the bar can open from
     // the talk key, which is read without receiving it.

@@ -43,17 +43,32 @@ function signature({ action, x, y, dy, text }, item) {
   if (action === "scroll") return JSON.stringify([action, dy]);
   return JSON.stringify([action, text]);
 }
+const targetChanged = "Paused · The target changed. Ask again.";
 const stale = () => {
-  throw Error("Paused · The target changed. Ask again.");
+  throw Error(targetChanged);
 };
-// The place to click looks different, for example because a page has finished
-// loading. Nothing was clicked, so the model can look again and carry on.
+const near = (a, b) =>
+  !!b.window &&
+  a?.window === b.window &&
+  Math.hypot(a.x - b.x, a.y - b.y) <= 40;
+// Each tells the model why its step needs another look.
+const elsewhere =
+  "Not clicked: that place looked different by now, so the page may have still been loading or a video was playing. Nothing after it ran. Find the target in the new image and continue.";
+const unsure =
+  "That button didn't answer, so it may or may not have been pressed. Nothing after it ran. Check the new image first, and click it again only if nothing happened.";
+const again =
+  "Not done: the same action had no visible effect a moment ago. Nothing after it ran. Look at the new image. The page may still be loading, so wait, or try it another way.";
+// Nothing unwanted has happened, for example because a page has just finished
+// loading. So the model can look at the screen again and carry on.
 class Moved extends Error {
-  constructor() {
-    super("Paused · The target changed. Ask again.");
+  constructor(message, hint) {
+    super(message);
     this.name = "Moved";
+    this.hint = hint;
   }
 }
+// Looking again this often without any progress doesn't help.
+const maxLooks = 6;
 
 class Guard {
   constructor({
@@ -85,8 +100,13 @@ class Guard {
     this.controller = new AbortController();
     this.access.close();
     this.observation = this.retry = this.cached = this.attempt = null;
-    this.moved = null;
+    this.moved = this.pressed = null;
+    this.looks = 0;
     this.unverified = false;
+  }
+  lookAgain(message, hint) {
+    if (this.asks() || ++this.looks > maxLooks) throw Error(message);
+    throw new Moved(message, hint);
   }
   get signal() {
     return this.controller.signal;
@@ -103,15 +123,10 @@ class Guard {
       stale();
     const window = await this.window();
     signal.throwIfAborted();
-    const { moved } = this;
-    if (
-      window &&
-      moved?.window === window &&
-      Math.hypot(step.x - moved.x, step.y - moved.y) <= 40
-    )
-      return;
-    this.moved = { window, x: step.x, y: step.y };
-    throw new Moved();
+    const place = { window, x: step.x, y: step.y };
+    if (near(this.moved, place)) return;
+    this.moved = place;
+    this.lookAgain(targetChanged, elsewhere);
   }
   map() {
     const bounds = this.bounds();
@@ -166,7 +181,7 @@ class Guard {
     if (mutates(step)) {
       this.attempt = signature(step, item);
       if (this.attempt === this.retry)
-        throw Error("Paused · That action had no visible effect.");
+        this.lookAgain("Paused · That action had no visible effect.", again);
     }
     const review = needsReview(step, item) && this.asks();
     if (!click && !review) return {};
@@ -195,7 +210,9 @@ class Guard {
     const front = click && this.window ? await this.window() : null;
     await check();
     if (!item) return { frame, front };
-    if (centerButton(step, item)) {
+    // A button that didn't answer the first time gets a normal click.
+    const place = { window: front, x: step.x, y: step.y };
+    if (centerButton(step, item) && !near(this.pressed, place)) {
       // Native activation can await a slow app. Preserve takeover while it runs.
       let paused;
       const poll = setInterval(
@@ -218,27 +235,31 @@ class Guard {
       }
       if (paused) throw paused;
       signal.throwIfAborted();
-      // A timed-out activation may have succeeded. Never send a second click.
-      if (!ok)
-        throw Error(
+      // A timed-out activation may have succeeded. Never send a second click
+      // before somebody has looked.
+      if (!ok) {
+        this.pressed = place;
+        this.lookAgain(
           "Paused · Couldn’t confirm this button. No second click was sent.",
+          unsure,
         );
+      }
       return { pressed: true };
     }
     return { frame, front, target: item.target };
   }
   async recheck({ target, frame, front }, step) {
     const { signal } = this;
-    if (target && !(await this.access.run("matches", target))) stale();
-    signal.throwIfAborted();
     // The pointer is there by now, and pages light up or play what is under it.
     // It looked right a moment ago, so only the window still has to be the same.
     if (front && !this.asks()) {
       const window = await this.window();
       signal.throwIfAborted();
-      if (window !== front) throw new Moved();
+      if (window !== front) this.lookAgain(targetChanged, elsewhere);
       return;
     }
+    if (target && !(await this.access.run("matches", target))) stale();
+    signal.throwIfAborted();
     const now = await this.read();
     signal.throwIfAborted();
     if (!this.patchMatches(frame, now, step)) stale();
@@ -266,6 +287,7 @@ class Guard {
       frame = await next();
     }
     this.unverified = frame === observation.frame;
+    if (!this.unverified) this.looks = 0;
     this.retry = this.unverified ? this.attempt : null;
     this.cached = { frame, at: performance.now() };
     // Another complete call can arrive in this same model response.

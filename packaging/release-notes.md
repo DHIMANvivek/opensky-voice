@@ -12,6 +12,11 @@ Say or type what you want, and Aviator clicks and types for you, with the AI you
 - **Mac and Windows warn you at the first start,** because Aviator has no paid certificate. Here is what to do on a [Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#or-download-it) and on [Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#1-install-it). Windows computers with Smart App Control turned on block it.
 - **The AI you choose receives pictures of your screen.** If it doesn’t answer, a backup gets the request instead. [What leaves your computer?](https://github.com/DHIMANvivek/opensky-voice/blob/main/SECURITY.md)
 
+**New in 0.8.3**
+
+- **Long jobs on busy pages go on** on a Mac and on Windows. “Paused · The target changed. Ask again.” ended the whole request as soon as a page moved, a video played or a button lit up. Now the AI looks at the screen again and carries on. The same goes for “Couldn’t confirm this button” and “That action had no visible effect”.
+- With **Ask before clicking and typing** turned on, Aviator still stops and asks you, as before.
+
 **New in 0.8.2**
 
 - **Aviator starts Whisper by itself** when you want to speak, and stops it when you quit. You no longer see “Start whisper-server…”. It finds Whisper in the folders from the guides for [Mac](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/mac.md#3-set-up-local-whisper) and [Windows](https://github.com/DHIMANvivek/opensky-voice/blob/main/docs/windows.md#3-set-up-local-whisper).

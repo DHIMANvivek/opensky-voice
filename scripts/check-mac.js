@@ -1,6 +1,6 @@
 // Run on a Mac: node scripts/check-mac.js [path/to/Aviator.app]
-// Checks that macOS answers the keyboard questions hold to talk asks, then,
-// given a built app, that it starts and keeps running.
+// Checks that macOS answers the keyboard questions hold to talk asks and says
+// which window is in front, then, given a built app, that it keeps running.
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const { mkdtempSync, rmSync, existsSync } = require("node:fs");
@@ -71,8 +71,15 @@ async function launch(app) {
   console.log("App launch: ok");
 }
 
+async function windows() {
+  const window = await require("../app/native").activeWindow();
+  assert.match(window, /^\d*$/);
+  console.log("Window in front: ok" + (window ? "" : " (none)"));
+}
+
 (async () => {
   await keyboard();
+  await windows();
   if (process.argv[2]) await launch(process.argv[2]);
 })().catch((e) => {
   console.error(e);

@@ -88,6 +88,14 @@ async function keyboard() {
   console.log("Talk key: ok");
 }
 
+async function windows() {
+  const { activeWindow } = require("../app/native");
+  const window = await activeWindow();
+  assert.match(window, /^\d*$/);
+  assert.equal(await activeWindow(), window, "The same window changed.");
+  console.log("Window in front: ok" + (window ? "" : " (none)"));
+}
+
 // The bar's window, by its title and the process that owns it.
 function barOf(pid) {
   for (let w = null; (w = findWindow(null, w, null, "Aviator"));) {
@@ -171,6 +179,7 @@ async function launch(app) {
 
 (async () => {
   await keyboard();
+  await windows();
   if (process.argv[2]) await launch(process.argv[2]);
 })().catch((e) => {
   console.error(e);

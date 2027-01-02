@@ -366,3 +366,62 @@ test("a place that keeps changing is clicked once the model has looked again", a
   guard.reset();
   await assert.rejects(click(100, 100), Moved);
 });
+test("without approvals, a long job looks again instead of giving up", async () => {
+  const { Moved } = require("../app/controls/guard");
+  let screen = 0;
+  const start = (options) => {
+    const { guard, events } = setup(options);
+    guard.asks = () => false;
+    guard.window = async () => "browser";
+    guard.read = async () => "screen " + screen;
+    const before = async (step) => {
+      await guard.observe("screen " + screen);
+      return guard.before(step, noop);
+    };
+    return { guard, events, before };
+  };
+  // A busy page doesn't answer in time. Only after another look, and only at the
+  // same place, does a normal click follow.
+  const busy = start({ press: () => false, matches: () => false });
+  await assert.rejects(busy.before(click), (e) => {
+    assert(e instanceof Moved);
+    assert.match(e.hint, /only if nothing happened/);
+    return true;
+  });
+  busy.guard.elsewhere();
+  const result = await busy.before(click);
+  assert.equal(result.pressed, undefined);
+  // The button lights up under the pointer: the window decides by then.
+  screen++;
+  await busy.guard.recheck(result, click);
+  assert.deepEqual(busy.events, ["press"]);
+
+  // The same action twice without any effect.
+  const stuck = start();
+  const wait = { action: "press", text: "tab" };
+  await stuck.before(wait);
+  await stuck.guard.after(wait, false);
+  await assert.rejects(stuck.before(wait), (e) => {
+    assert(e instanceof Moved);
+    assert.match(e.hint, /no visible effect/);
+    return true;
+  });
+
+  // It ends at some point, unless there is progress in between.
+  const lost = start({ press: () => false });
+  const tries = async (n) => {
+    for (let i = 0; i < n; i++) {
+      lost.guard.pressed = null;
+      await assert.rejects(lost.before(click), Moved);
+      lost.guard.elsewhere();
+    }
+  };
+  await tries(6);
+  lost.guard.pressed = null;
+  await assert.rejects(lost.before(click), (e) => !(e instanceof Moved));
+  lost.guard.reset();
+  await tries(5);
+  await lost.guard.observe("screen " + screen++);
+  await lost.guard.after({ action: "scroll", dy: 100 }, false);
+  await tries(5);
+});

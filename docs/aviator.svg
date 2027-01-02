@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 450" role="img" aria-labelledby="name">
+<title id="name">Aviator — Your computer, by voice. With your own AI.</title>
+<defs>
+  <linearGradient id="night" x2=".5" y2="1"><stop stop-color="#04170f"/><stop offset=".55" stop-color="#0b3a28"/><stop offset="1" stop-color="#17704b"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffe9ad" stop-opacity=".5"/><stop offset=".4" stop-color="#8dffc4" stop-opacity=".2"/><stop offset="1" stop-color="#1fc47d" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe9ad"/><stop offset="1" stop-color="#eeb13f"/></linearGradient>
+  <linearGradient id="lens" x2=".2" y2="1"><stop stop-color="#0a6a45"/><stop offset=".5" stop-color="#1fc47d"/><stop offset="1" stop-color="#c9ffe2"/></linearGradient>
+  <linearGradient id="far" x2=".05" y2="1"><stop stop-color="#14805a"/><stop offset="1" stop-color="#2fa777"/></linearGradient>
+  <linearGradient id="near" x2=".75" y2=".1"><stop stop-color="#03120b"/><stop offset="1" stop-color="#0b3d2a"/></linearGradient>
+  <linearGradient id="mic" x2=".4" y2="1"><stop stop-color="#5fbf86"/><stop offset="1" stop-color="#3b8f5d"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-80%" width="160%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>
+  <clipPath id="frame"><rect width="1440" height="450" rx="26"/></clipPath>
+  <path id="left" d="M13 48q0-8 8-8h28q9 0 9 8c0 22-9 40-25 40-13 0-20-18-20-40z"/>
+  <path id="right" d="M115 48q0-8-8-8H79q-9 0-9 8c0 22 9 40 25 40 13 0 20-18 20-40z"/>
+  <clipPath id="lenses"><use href="#left"/><use href="#right"/></clipPath>
+  <path id="bridge" d="M43 39Q64 30 85 39M57 52q7-5 14 0"/>
+  <path id="plane" d="m21 67 28-19-10 29-5-10z"/>
+  <path id="star" d="M-1 0H1M0-1V1" stroke="white" stroke-width=".4" stroke-linecap="round"/>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1440" height="450" fill="url(#night)"/>
+<ellipse cx="1040" cy="330" rx="760" ry="400" fill="url(#glow)"/>
+<g fill="white" opacity=".7">
+<circle cx="77" cy="88" r="1.3"/><circle cx="266" cy="52" r="1.3"/><circle cx="565" cy="62" r="1.5"/><circle cx="651" cy="176" r="1.3"/><circle cx="738" cy="32" r="1.3"/><circle cx="1368" cy="53" r="1.2"/><circle cx="1338" cy="169" r="1.7"/>
+<use href="#star" transform="translate(432 84) scale(4)"/><use href="#star" transform="translate(698 118) scale(6)"/><use href="#star" transform="translate(1390 118) scale(4)"/>
+</g>
+<path fill="url(#far)" opacity=".55" d="M0 342 174 379 322 335 402 352 594 307 640 323 708 292 822 331 877 323 985 364 1073 354 1140 343 1180 350 1260 320 1298 325 1440 261V450H0Z"/>
+<path fill="#0f5d40" d="M0 336 134 375 181 366 247 382 316 369 574 403 749 370 825 392 873 386 983 419 1186 372 1278 367 1331 343 1440 312V450H0Z"/>
+<path fill="url(#near)" d="M0 370 145 407 186 399 229 404 323 390 391 412 438 408 547 428 704 410 842 440 1004 434 1128 408 1188 402 1248 386 1310 392 1440 352V450H0Z"/>
+
+<path fill="none" stroke="#ffe9ad" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 11" opacity=".8" d="M612 362Q806 338 852 176"/>
+
+<g transform="translate(836 -94) scale(3.9)">
+  <g fill="#03120b" opacity=".5" filter="url(#shadow)" transform="translate(0 4)"><use href="#left"/><use href="#right"/></g>
+  <g clip-path="url(#lenses)">
+    <rect x="10" y="36" width="108" height="56" fill="url(#lens)"/>
+    <circle cx="96" cy="66" r="8" fill="#fff4cf"/>
+    <path fill="#2b9f70" d="M10 72 24 66 33 70 45 63 58 69 70 72 82 66 90 70 101 65 118 71V92H10Z"/>
+    <path fill="#0b5a3c" d="M10 78 22 74 32 78 46 72 58 76 70 79 84 74 94 78 106 73 118 77V92H10Z"/>
+    <path fill="#fff" opacity=".16" d="M14 36H30L16 74H4ZM72 36H84L68 76H58Z"/>
+  </g>
+  <g fill="none" stroke="url(#gold)" stroke-width="4.6" stroke-linejoin="round"><use href="#left"/><use href="#right"/></g>
+  <use href="#bridge" fill="none" stroke="url(#gold)" stroke-width="4.4" stroke-linecap="round"/>
+  <use href="#plane" fill="#fff"/>
+</g>
+
+<g fill="white" font-family="Arial, sans-serif">
+<text x="92" y="208" font-size="124" font-weight="700" letter-spacing="-6.5">Aviator</text>
+<text x="99" y="264" font-size="34" letter-spacing="-.6" fill="#d9ffeb">Your computer, by voice. With your own AI.</text>
+<text x="99" y="308" font-size="21" letter-spacing=".1" fill="#ffe0a0">Free and open source · Mac, Windows and Linux</text>
+</g>
+
+<g transform="translate(812 306)">
+<rect width="548" height="86" y="14" fill="#03120b" opacity=".6" rx="40" filter="url(#shadow)"/>
+<rect x=".75" y=".75" width="546.5" height="84.5" fill="#1e2622" stroke="#3a4a42" stroke-width="1.5" rx="26"/>
+<svg x="20" y="19" width="48" height="48" viewBox="0 0 128 128"><rect width="128" height="128" rx="32" fill="#0c3c29"/>
+<g transform="translate(64 68) scale(1.09) translate(-64 -64)"><g fill="#1fc47d" stroke="url(#gold)" stroke-width="6.5" stroke-linejoin="round"><use href="#left"/><use href="#right"/></g><use href="#bridge" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/><use href="#plane" fill="#fff"/></g></svg>
+<g font-family="Arial, sans-serif" letter-spacing="-.3">
+<text x="86" y="40" fill="#f3fff9" font-size="23">Point to the mute button</text>
+<circle cx="91" cy="60" r="4.5" fill="#4fc08d"/>
+<text x="103" y="66" fill="#a9bdb3" font-size="17">Aviator</text>
+<text x="166" y="66" fill="#98f0c8" font-size="17">Listening</text>
+</g>
+<circle cx="499" cy="43" r="28" fill="url(#mic)"/>
+<path stroke="white" stroke-width="3.4" stroke-linecap="round" d="M487 40v6m6-11v16m6-21v26m6-19v12m6-10v8"/>
+</g>
+</g></svg>

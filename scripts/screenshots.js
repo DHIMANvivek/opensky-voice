@@ -124,7 +124,11 @@ app
     nativeTheme.themeSource = "dark";
     await shot(
       "listening",
-      'input.value="";voice=true;refresh();status("Thursday at 2 pm.");input.blur()',
+      'input.value="";voice=talking=hearing=true;preview("Speak now…");status("Thursday at 2 pm.");refresh();input.blur()',
+    );
+    await shot(
+      "answered",
+      'voice=talking=hearing=false;preview("");said("When’s my design review?");status("Thursday at 2 pm.");refresh();input.blur()',
     );
     app.quit();
   })

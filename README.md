@@ -1,266 +1,161 @@
-> **Aviator** is an edition of [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors (MIT), with hold-to-talk for Hyprland, macOS and Windows, its own logo and a green theme. It is made by [Vivek Dhiman](https://github.com/DHIMANvivek) and isn’t affiliated with Opensky, OpenAI, Anthropic or Google. The command is still `opensky`. [Download Aviator](#download). On a Mac, hold right Option to talk: see the [Mac guide](docs/mac.md). On Windows, hold right Ctrl: see the [Windows guide](docs/windows.md).
-
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="docs/banner.png" width="100%" alt="Opensky — Your desktop, by voice or text."></a>
+  <a href="https://www.webutilspro.com/aviator"><img src="docs/aviator.png" width="100%" alt="Aviator — Your computer, by voice. With your own AI. Free and open source, for Mac, Windows and Linux."></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/mac.yml"><img alt="Mac build and test" src="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/mac.yml/badge.svg"></a>
-  <a href="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/windows.yml"><img alt="Windows build and test" src="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/windows.yml/badge.svg"></a>
-  <a href="https://github.com/saadkamal/opensky/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/saadkamal/opensky?include_prereleases&amp;color=2768ed&amp;label=download"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1767d6"></a>
-  <a href="docs/linux.md"><img alt="Omarchy setup" src="https://img.shields.io/badge/Omarchy-Hyprland-165d74"></a>
+  <a href="https://github.com/DHIMANvivek/opensky-voice/releases/latest"><img alt="Newest release" src="https://img.shields.io/github/v/release/DHIMANvivek/opensky-voice?color=118c55&amp;label=download&amp;labelColor=04170f"></a>
+  <a href="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/mac.yml"><img alt="Mac build and test" src="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/mac.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/windows.yml"><img alt="Windows build and test" src="https://github.com/DHIMANvivek/opensky-voice/actions/workflows/windows.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-eeb13f?labelColor=04170f"></a>
+  <a href="CONTRIBUTING.md"><img alt="Contributions welcome" src="https://img.shields.io/badge/contributions-welcome-118c55?labelColor=04170f"></a>
 </p>
 
 <p align="center">
-  <a href="docs/languages/es.md">Español</a> ·
-  <a href="docs/languages/fr.md">Français</a> ·
-  <a href="docs/languages/de.md">Deutsch</a> ·
-  <a href="docs/languages/pt-BR.md">Português</a> ·
-  <a href="docs/languages/ar.md">العربية</a> ·
-  <a href="docs/languages/sw.md">Kiswahili</a> ·
-  <a href="docs/languages/hi.md">हिन्दी</a> ·
-  <a href="docs/languages/bn.md">বাংলা</a> ·
-  <a href="docs/languages/zh.md">简体中文</a> ·
-  <a href="docs/languages/ja.md">日本語</a> ·
-  <a href="docs/languages/ko.md">한국어</a> ·
-  <a href="docs/languages/README.md"><strong>All languages →</strong></a>
-</p>
-
-<p align="center">
-  <a href="#download">Download</a> ·
-  <a href="https://saadkamal.github.io/opensky/#demo">Shopping demo</a> ·
-  <a href="https://saadkamal.github.io/opensky/#stargazing">Desktop demo</a> ·
+  <a href="#download"><strong>Download</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#inside-opensky">Screenshots</a> ·
-  <a href="#how-fast-is-it">Latency</a> ·
-  <a href="https://saadkamal.github.io/opensky/inside-opensky/">Engineering blog</a> ·
-  <a href="#choose-a-connection">Models</a> ·
+  <a href="#hold-a-key-and-talk">Hold to talk</a> ·
+  <a href="#see-it">Screenshots</a> ·
+  <a href="#choose-a-connection">Your AI</a> ·
   <a href="#what-does-it-cost">Costs</a> ·
-  <a href="docs/linux.md">Omarchy</a> ·
+  <a href="#local-commands">Commands</a> ·
+  <a href="https://www.webutilspro.com/aviator">Website</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-# An open-source alternative to [OpenAI Skydive](https://openai.com/index/meet-skydive/)
+# Talk to your computer, and it does the work
 
-> **About this version:** it is based on [Opensky by Saad Kamal and contributors](https://github.com/saadkamal/opensky), under the MIT License. On Hyprland it adds hold-to-talk, automatic backup models and full control without approval prompts, except for mail and very important actions. [Read what changed](docs/linux.md#hold-to-talk-permissions-and-backups-on-hyprland) before using it, because it clicks, types and runs commands without asking.
+**Aviator clicks, types and opens apps for you, on Mac, Windows and Linux.** Hold a key and say what you want, or type it. It runs on the AI you already have: your ChatGPT or Claude plan, an API key, or a model on your own computer. Aviator itself is free, and it has no account.
 
-**Opensky lets you control your desktop by voice or text on macOS, Windows and Linux.**
+- “Point to the mute button.”
+- “What does this error message mean?”
+- “Open the calculator and work out 18% of 2,450.”
 
-On a video call with an unfamiliar toolbar? Try **“Point to the mute button.”** Browsing a gallery? Try **“Download the one with the rings.”** Opensky can open apps, click, type and work across windows.
+Some commands, such as `scroll down` and `open downloads`, [work without any AI](#local-commands).
 
-What caught my eye in [OpenAI’s Skydive demo](https://openai.com/index/meet-skydive/) was the speed. If I can find the button and click it myself before the assistant responds, I’ll just use the mouse. I started Opensky as an experiment to see how close I could get with public APIs.
+> [!WARNING]
+> **Aviator clicks, types and runs commands without asking.** To approve each step instead, turn on **Settings → Preferences → Ask before clicking and typing**. Close private windows first: the AI you choose receives pictures of your screen. [What leaves your computer?](SECURITY.md)
 
-I built Opensky with **[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) in Codex**. Astra wrote the app and tests, helped me cut latency and packaged the builds for all three platforms. [You choose the model](#choose-a-connection) when you run it.
+Aviator is based on [Opensky](https://github.com/saadkamal/opensky) by Saad Kamal and contributors. It adds hold to talk on Mac, Windows and Hyprland, backup models, a smaller bar and its own look. [More about Opensky](#built-on-opensky).
 
 ## Download
 
-### Aviator
+Get the newest version from the [release page](https://github.com/DHIMANvivek/opensky-voice/releases/latest). `SHA256SUMS`, next to the files, lets you check your download.
 
-Get the newest version and its `SHA256SUMS` from the [release page](https://github.com/DHIMANvivek/opensky-voice/releases/latest).
-
-| Desktop | File | First launch |
+| Your computer | File | First start |
 | --- | --- | --- |
-| macOS 13 or later · Apple silicon | `Aviator-…-mac-arm64.dmg` | Drag Aviator to Applications and open it. macOS blocks it once, because the app isn’t notarized by Apple: [what to do](docs/mac.md#or-download-it). |
-| Linux · x64, Hyprland or X11 | `Aviator-…-linux-x64.AppImage` or `.tar.gz` | Install the [desktop tools](docs/linux.md) first. |
-| Windows 10 or 11 · x64 | `Aviator-…-win-x64-Setup.exe` or `.zip` | New in 0.8.0. Windows warns you, because the app isn’t signed: [what to do](docs/windows.md#1-install-it). |
-| Intel Mac | – | [Run it from source](docs/mac.md). |
+| **Mac** · Apple silicon, macOS 13 or later | `Aviator-…-mac-arm64.dmg` | Drag Aviator to Applications. macOS blocks it once, because Apple hasn’t notarized it: [what to do](docs/mac.md#or-download-it). |
+| **Windows** 10 or 11 · x64 | `Aviator-…-win-x64-Setup.exe` or `.zip` | New in 0.8.0. Windows warns you, because the app isn’t signed: [what to do](docs/windows.md#1-install-it). |
+| **Linux** · x64, Hyprland or X11 | `Aviator-…-linux-x64.AppImage` or `.tar.gz` | Install the [desktop tools](docs/linux.md) first. |
+| **Mac** · Intel | – | [Run it from source](docs/mac.md). |
 
-**Aviator clicks, types and runs commands without asking.** To approve every step instead, turn on **Settings → Preferences → Ask before clicking and typing**. [What leaves your computer?](SECURITY.md)
-
-Aviator keeps its settings in the same folder as Opensky, so the two can’t run at the same time.
-
-### The original Opensky
-
-These are the downloads by Saad Kamal, without the changes in this version.
-
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Build from source](#build-from-source)
-
-| Desktop | Download | First launch |
-| --- | --- | --- |
-| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | Open the DMG and drag Opensky to Applications. |
-| Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
-| Linux · x64 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
-
-The Opensky project signed these Mac and Windows downloads. Apple notarized its Mac app and disk image.
-
-**Using voice on Mac?** Use the current Mac download. Open **Settings → Permissions → Microphone** and click **Allow**. If the button says **Settings**, enable Opensky in **Privacy & Security → Microphone**, then quit and reopen the app. Choose a model marked **Voice** or **Live audio + video** in **Connection**.
-
-**Using this version on a Mac?** Follow the [Mac guide](docs/mac.md) to run it from source or build the app, and to start local Whisper for hold to talk.
-
-**Using this version on Windows?** Follow the [Windows guide](docs/windows.md) to install it and to start local Whisper for hold to talk.
-
-**Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Hyprland support is experimental and requires one active display. X11 uses `xdotool`.
+Aviator keeps its settings in the same folder as Opensky, so the two can’t run at the same time. On Linux, the command is still `opensky`.
 
 ### Updates
 
-If you’re on Windows 0.6.0, quit Opensky from the tray and run the latest installer once. Aviator finds its own updates: choose **Check for Updates** from the tray or **Settings → Preferences**. The Linux AppImage and the Windows installer can install them. On a Mac the release page opens, and you replace the app yourself. Opensky asks before downloading and again before restarting. To hear about new releases automatically, turn on **Check GitHub daily for updates**.
+Choose **Check for Updates** in the tray or in **Settings → Preferences**. To hear about new versions automatically, turn on **Check GitHub daily for updates**. Aviator asks before it downloads something and before it restarts.
 
-Keep the AppImage in a folder you can write to. The Linux archive and source builds open the release page for manual updates. If you started from the Windows ZIP, an update installs Aviator the way Setup does.
-
-## Shopping by voice
-
-I asked Opensky to find a pink Instax Mini 13 at JB Hi-Fi. Then I asked, **“Can you pull up the reviews?”** It opened the review, added the camera to my cart when I asked and stopped there.
-
-[![Watch the 33-second Opensky demo of shopping by voice on Linux](docs/demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
-
-[**Watch with captions · 33 seconds**](https://saadkamal.github.io/opensky/#demo) · [Download the MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4) · [Latency tests](#how-fast-is-it)
-
-I recorded this on Linux with ChatGPT and GPT-6.3 Astra in Fast mode. The run took 73 seconds. I trimmed the pauses and added a generated voiceover and music.
-
-## From 2048 to a new wallpaper
-
-**“Hey Opensky, can you open Chrome?”** I play a few moves, hand over the game, then ask Opensky to put a screenshot of the board beside a poem in LibreOffice. We plan a night of stargazing in Excalidraw and pick a new desktop background from the Webb gallery.
-
-[![Play the 3 minute 40 second Opensky desktop demo on Linux](docs/demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
-
-[**Watch with captions · 3 min 40 s**](https://saadkamal.github.io/opensky/#stargazing) · [MP4](https://saadkamal.github.io/opensky/demo/stargazing.mp4) · [How I recorded it and image credits](https://saadkamal.github.io/opensky/#recording)
-
-I edited together several real Linux runs, shortened the waits and added a voiceover. For unedited timings, see [the latency tests](#how-fast-is-it).
+- **Windows installer and Linux AppImage:** Aviator installs the update. Keep the AppImage in a folder you can write to.
+- **Mac, Linux archive and source:** the release page opens, and you replace the app yourself.
+- **Windows ZIP:** the update installs Aviator the way Setup does.
 
 ## Quick start
 
-Opensky uses Korean for onboarding, settings, and the main controls when Korean is the operating system’s preferred language. Other locales use English. This does not change built-in command syntax or which languages a model understands.
+**Try it without an AI first.** Choose **Skip for now**, type `label Hello` and press Enter. A label appears on your screen.
 
-To try Opensky without an account or key, choose **Skip for now**, type `label Hello` and press Enter. A label should appear on your screen. [More offline commands ↓](#local-commands)
+Then connect your AI:
 
-For voice control or questions about your screen, open **Connection** during setup or in **Settings**.
+1. **Choose a connection.** Open **Settings → Connection**. **Help me choose** suggests one. The quickest start is **Gemini Live** with a [key from Google AI Studio](https://aistudio.google.com/apikey), because voice is included. [All connections](#choose-a-connection)
+2. **Allow access.** Press **Check all permissions**. A Mac asks for Accessibility and Screen Recording. Quit Aviator and open it again afterwards. For voice, also allow the microphone.
+3. **Start.** Choose **Start listening** or **Use text only**.
 
-1. **Pick a model.** Opensky starts with **Gemini 4 Live** if you have a Google AI Studio key. It can also pick up a configured provider or an existing ChatGPT sign-in through Codex. If it finds neither, setup offers Gemini 4 Live first. You can always switch providers, change the model or [run one locally](docs/local.md). For speech, look for **Voice** or **Live audio + video** next to the model.
-2. Select **Continue → Check all permissions**. On Mac, allow Accessibility and Screen Recording, then reopen Opensky if prompted. On Windows, Opensky can’t control elevated windows. On Linux, it checks for the required desktop tools. Allow microphone access for voice.
-3. Choose **Start listening** or **Use text only**. For a text model, choose **Save changes**. The bar shows your provider and model below the input. Change either in **Settings → Connection**.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> shows the bar, and so does **Show Aviator** in the tray. If another app already uses that shortcut, **Preferences** shows which one Aviator got. Drag the logo to move the bar.
 
-Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show Opensky** from the tray. In 0.7.0 the compact bar keeps the model under your command. Drag the logo to move it. Settings opens at full width, then the bar returns to the spot you chose. Check **Preferences** for your shortcut if another app already uses it.
+**To stop it,** press <kbd>Esc</kbd>, or **Stop** in the bar or tray. On Mac and Windows, moving the mouse pauses it too. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`. If a gamepad keeps pausing it, [change the pointer tolerance](docs/commands.md#gamepads-and-pointer-drift).
 
 > [!IMPORTANT]
-> Use **Stop** in the bar or tray to end the session. **Gemini Live and MiniCPM Live share your mic and primary screen even when you’re silent.** MiniCPM processes them locally. If you enable **Listen automatically on launch**, sharing starts as soon as you open Opensky. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
+> **Gemini Live and MiniCPM Live receive your microphone and your main screen the whole time they listen, also when you say nothing.** MiniCPM does this on your own computer. With **Listen automatically on launch**, it starts as soon as you open Aviator.
 
-Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
+## Hold a key and talk
 
-**Try “point to the Search button.”** Opensky 0.7.0 checks the active window locally first. When it finds a matching control, it can point without sending a new screenshot to the model. For supported buttons, it can perform a requested click without moving your mouse. Review prompts let you inspect the proposed action and choose **Allow once** or **Cancel**. [How targeting and review work](docs/commands.md#how-opensky-checks-a-target)
+Hold the key, speak, and let go. A tap opens the bar.
 
-**Using a gamepad to move the mouse?** Choose **Settings → Preferences → Pointer tolerance → Controller** if stick drift keeps pausing commands. It works without an account or API key. [How to test it](docs/commands.md#gamepads-and-pointer-drift)
+| | Key | Guide |
+| --- | --- | --- |
+| Mac | Right <kbd>Option</kbd> | [Mac](docs/mac.md#4-hold-to-talk) |
+| Windows | Right <kbd>Ctrl</kbd> | [Windows](docs/windows.md#4-hold-to-talk) |
+| Linux with Hyprland | Left <kbd>Alt</kbd> | [Linux](docs/linux.md#hold-to-talk-permissions-and-backups-on-hyprland) |
 
-### Use your language
+Whisper turns your words into text, on your own computer. You set it up once: [on a Mac](docs/mac.md#3-start-local-whisper), [on Windows](docs/windows.md#3-start-local-whisper) or [on Linux](docs/local.md#add-voice-with-whisper).
 
-[Read Opensky’s README in 74 languages](docs/languages/README.md). Each guide covers installation, permissions, choosing a model, local voice control, latency, costs and troubleshooting. I kept the setting names in English so you can find them in the app.
+**In your language.** Whisper and most models understand more than English. Leave **Settings → Connection → Language** on **Automatic**, or choose yours if short sentences come out wrong. Short commands work in many languages too: try `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动`. The app’s own menus are in English and Korean.
 
-Open **Settings → Connection → Language**. Leave it on **Automatic** to switch languages, or pick one for short voice commands and replies. [See the picker](docs/screenshots/languages.png).
-
-Try typing `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动` in Automatic mode. All four scroll down locally. More complex requests depend on your model. For offline speech, use [multilingual Whisper](docs/local.md#add-voice-with-whisper). [See which commands it recognized and how long they took](docs/benchmarks/whisper.md).
-
-## Inside Opensky
+## See it
 
 <table>
-<tr><td width="50%"><img src="docs/screenshots/command.png" alt="Light command bar with a typed calendar request and active ChatGPT model"></td><td width="50%"><img src="docs/screenshots/listening.png" alt="Dark listening bar with a calendar answer, waveform and stop control"></td></tr>
-<tr><td align="center">Type a request</td><td align="center">Ask out loud</td></tr>
-<tr><td><img src="docs/screenshots/connect.png" alt="ChatGPT sign-in detected and voice-capable model selected"></td><td><img src="docs/screenshots/permissions.png" alt="Permissions checklist for desktop control, screen capture and microphone"></td></tr>
-<tr><td align="center">Choose your connection and model</td><td align="center">Check permissions before listening</td></tr>
-<tr><td><img src="docs/screenshots/gemini.png" alt="Google Gemini Live connection with the model and screen sharing notice"></td><td><img src="docs/screenshots/openrouter-neon.png" alt="OpenRouter API connection and model selector"></td></tr>
-<tr><td align="center">Stream with Gemini Live</td><td align="center">Choose an OpenRouter model</td></tr>
-<tr><td><img src="docs/screenshots/studio.png" alt="MonstarX Studio with its local Qwen4 model and Whisper ready"></td><td><img src="docs/screenshots/minicpm.png" alt="MiniCPM Live showing the local server and screen sharing notice"></td></tr>
-<tr><td align="center">Use a model loaded in Studio</td><td align="center">Ask MiniCPM about your screen offline</td></tr>
+<tr><td width="50%"><img src="docs/screenshots/listening.png" alt="Dark bar that says Speak now, with an earlier answer below"></td><td width="50%"><img src="docs/screenshots/answered.png" alt="Dark bar with the question When’s my design review? and the answer Thursday at 2 pm"></td></tr>
+<tr><td align="center">Hold the key and speak</td><td align="center">Read the answer</td></tr>
+<tr><td><img src="docs/screenshots/connect.png" alt="Settings with the ChatGPT subscription connected and a model for voice"></td><td><img src="docs/screenshots/permissions.png" alt="Settings with the permissions for input, screen and microphone"></td></tr>
+<tr><td align="center">Choose your AI</td><td align="center">See what it may use</td></tr>
 </table>
 
 <details>
-<summary>See the shortcut, mouse speed and custom instructions</summary>
-<p align="center">
-  <img width="48%" src="docs/screenshots/preferences.png" alt="Preferences for the shortcut, custom instructions and mouse speed">
-</p>
+<summary>More screenshots</summary>
+
+<table>
+<tr><td width="50%"><img src="docs/screenshots/command.png" alt="Light bar with a typed question"></td><td width="50%"><img src="docs/screenshots/preferences.png" alt="Preferences for the shortcut, instructions of your own and the speed of the mouse"></td></tr>
+<tr><td align="center">Type instead</td><td align="center">Make it yours</td></tr>
+<tr><td><img src="docs/screenshots/gemini.png" alt="Gemini Live connection with a model and a note about sharing the screen"></td><td><img src="docs/screenshots/openrouter-neon.png" alt="OpenRouter connection with a key and a model"></td></tr>
+<tr><td align="center">Gemini Live</td><td align="center">OpenRouter</td></tr>
+<tr><td><img src="docs/screenshots/studio.png" alt="MonstarX Studio with a local model, and Whisper ready"></td><td><img src="docs/screenshots/minicpm.png" alt="MiniCPM Live with a note about the local server"></td></tr>
+<tr><td align="center">A model on your computer</td><td align="center">MiniCPM Live, offline</td></tr>
+</table>
+
 </details>
 
-These screenshots show Opensky on macOS with sample data. Permission checks vary by desktop.
-
-## How fast is it?
-
-**“Scroll down” took 266 ms** on my Mac with local Whisper and my ChatGPT subscription connected. I measured from the last voiced audio block to the first changed pixels in an offscreen Electron window. I picked GPT-6.1 Terra for harder requests. The scroll itself used **zero screenshots, zero model calls and no OpenAI API key**. With just Whisper, the median was 267 ms.
-
-All 20 warm scrolls went the right way in **262–271 ms**. I used generated speech on an M3 Max. A real microphone, OS input and physical display add work. Finding a button or finishing a task takes a different test.
-
-**[Get the same setup, see how it works and rerun the test →](docs/fast-voice.md)** · [Raw data](docs/benchmarks/README.md) · [Engineering blog](https://saadkamal.github.io/opensky/inside-opensky/)
-
-### Which setup should I use?
-
-| I want to… | I’d start with | What I measured |
-| --- | --- | --- |
-| Get started with live screen sharing | **Gemini 4 Live** and a [Google AI Studio key](https://aistudio.google.com/apikey). One connection handles voice and screen updates. | **1.31 s** to request a label after a color change. |
-| Navigate quickly with my ChatGPT plan | **Local Whisper + ChatGPT via Codex**. Select Terra if your account offers it. Requires Opensky 0.7.0 or later. | **266 ms** to see a scroll in the test window. A request that needs ChatGPT takes longer. |
-| Keep speech and images on my computer | **[Ollama + Whisper](docs/local.md#ollama)** with `qwen3-vl:2b-instruct`, or a vision model in **[MonstarX Studio](docs/local.md#monstarx-studio)**. | **1.14 s** for the 2B model to point at a control from a screenshot. Built-in scroll commands skip the vision model. |
-
-Those are three different tasks. [How I timed each one](docs/latency.md)
-
-### What if the screen changes while I talk?
-
-I asked Gemini Live to label the background color on a simulated desktop. Halfway through the voice clip, I switched the screen from blue to red. **All eight runs came back red**, four per model.
-
-| Live model | Time to connect | End of speech to first action request |
-| --- | ---: | ---: |
-| Gemini 4 Live · Google AI Studio | 0.83 s | **1.31 s** |
-| Gemini 3.8 Live · OpenRouter | 3.47 s | **1.16 s** |
-
-These are medians from real API calls with generated speech. Setup happens once per session. The second timer starts at the end of the clip and stops when an action is ready, before any click or keystroke. [See all eight runs and try the test yourself](docs/latency.md).
-
-### How fast are local models?
-
-I asked each model to point at seven controls in the [original screenshots](docs/benchmarks/screenshots/). The clock starts with an image in memory and stops when Opensky has checked the proposed mark. Every attempt counts, including misses.
-
-| Vision model | Median wait | Points inside the control |
-| --- | ---: | ---: |
-| Qwen3-VL 2B · Ollama | **1.14 s** | 7/7 |
-| Gemma 3 4B · Ollama | 1.58 s | 1/7 |
-| Qwen4 35B-A3B · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | 1.77 s | 7/7 |
-| Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
-| Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
-
-**MiniCPM Live** answered a different question. I changed the color of a circle while speaking. It named the new color in all six warm trials, with a median wait of **1.31 s** for text. Studio’s Memory Saver reduced the server’s sampled peak from **11.47 to 9.89 GiB** in a separate session. MiniCPM can answer questions on its own. For desktop actions, choose a vision model and Whisper.
-
-[Run locally](docs/local.md) · [How I timed each task and corrected a scoring error](docs/latency.md#local-models) · [Raw results](docs/benchmarks/)
-
-### Does it work like [Skydive](https://learn.chatgpt.com/docs/features/skydive)?
-
-[OpenAI’s Skydive](https://openai.com/index/meet-skydive/) streams screen video and voice to the model while it works. Opensky’s closest option is **Gemini Live**. It streams speech and checks for screen changes about once a second. A change immediately after a frame can take nearly a second to show up.
-
-For “scroll down” I took a shortcut. Whisper starts transcribing while Opensky waits for the pause at the end of the command. If you keep talking, Opensky throws away that early transcript. If you stop and the command matches, it can scroll immediately.
-
-![Opensky starts local transcription during the pause. An exact command scrolls locally. Requests that need vision take a separate route.](docs/voice-paths.svg)
-
-[OpenAI’s speed test](https://openai.com/index/meet-skydive/) starts with new information on screen and ends with a click. My scroll test starts with the end of speech and measures a page moving. The results can’t establish which app is faster.
+The screenshots show Aviator on a Mac, with sample data.
 
 ## Choose a connection
 
-In Opensky 0.7.0, open **Settings → Connection → Help me choose** for a recommendation. [Compare the three setups](docs/fast-voice.md) or pick a provider below.
+Choose one in **Settings → Connection**. You can change it at any time.
 
-| In Settings → Connection | How it works | What you need |
+| Connection | How it works | What you need |
 | --- | --- | --- |
-| ChatGPT subscription · Codex | Sends a voice clip and screenshot after you pause. With [local Whisper](docs/local.md#using-whisper-with-a-chatgpt-subscription), simple navigation runs on your computer and other requests send text and a screenshot. | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Choose a **Voice** model or enable **Use local Whisper for voice** in Opensky 0.7.0. |
-| Gemini Live · Google AI Studio | Streams audio and screen updates. Defaults to `gemini-4-live`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | Streams to `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access (alpha) |
-| OpenAI API · Realtime | Streams audio and sends screenshots as you speak. Defaults to `gpt-realtime-2.1`. | OpenAI API key with Realtime access. Billed separately from ChatGPT. |
-| [OpenAI-compatible API](docs/screenshots/custom.png) · 0.7.0 | Sends text and screenshots to your own Chat Completions endpoint. | Base URL, a model ID with image and tool support, and a key if required. Add [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
-| Vercel AI Gateway | Sends text and a screenshot on demand. Defaults to `google/gemini-4-neon-fast`. | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
-| OpenRouter API | Sends a prompt or voice clip with a screenshot. Defaults to `google/gemini-4-neon` when available. | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) that supports images and tools. Look for **Voice** for audio. |
-| Ollama | Local commands and screen questions. Add Whisper for speech. | [Ollama](https://ollama.com/) with `qwen3-vl:2b-instruct` or another installed vision model. |
-| [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | Uses the vision model you’ve loaded in Studio. Add Whisper for speech. | The [local API](docs/local.md#monstarx-studio) on this computer. |
-| MiniCPM Live · Experimental | Local audio and a screen image every second. Answers in text. | [Studio’s MiniCPM server](docs/local.md#minicpm-live). No second model or API key. |
+| **ChatGPT subscription** · Codex | Sends your request and a picture of the screen when it needs one. Counts toward the limits of your plan. | [Codex CLI](https://developers.openai.com/codex/cli/), signed in with ChatGPT. For voice, a model marked **Voice** or [local Whisper](docs/local.md#using-whisper-with-a-chatgpt-subscription). |
+| **Claude subscription** · Claude Code | The same, with Claude. Counts toward the limits of your plan. [Read this first](#with-your-claude-plan). | [Claude Code](https://code.claude.com/docs/en/setup), signed in. For voice, [local Whisper](docs/local.md#add-voice-with-whisper). |
+| **Gemini Live** · Google AI Studio | Streams your voice and your screen. Starts with `gemini-4-live`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
+| **Gemini Live** · OpenRouter | Streams to `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) with access to realtime (alpha) |
+| **OpenAI API** · Realtime | Streams your voice and sends pictures of the screen while you speak. Starts with `gpt-realtime-2.1`. | OpenAI API key with access to Realtime. This isn’t part of a ChatGPT plan. |
+| **OpenRouter API** | Sends your request with a picture of the screen. Starts with `google/gemini-4-neon` if it’s available. | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) for images and tools |
+| **Vercel AI Gateway** | The same. Starts with `google/gemini-4-neon-fast`. | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys). For voice, [local Whisper](docs/local.md#add-voice-with-whisper). |
+| **OpenAI-compatible API** | Sends text and pictures to a server you choose. | Its address, a model for images and tools, and a key if it asks for one. For voice, [local Whisper](docs/local.md#add-voice-with-whisper). |
+| **Ollama** | Runs on your computer. | [Ollama](https://ollama.com/) with `qwen3-vl:2b-instruct` or another model for images. For voice, [local Whisper](docs/local.md#add-voice-with-whisper). |
+| **MonstarX Studio** | Runs on your computer, with the model you opened in [Studio](https://github.com/saadkamal/monstarx-studio). | Its [local API](docs/local.md#monstarx-studio). For voice, [local Whisper](docs/local.md#add-voice-with-whisper). |
+| **MiniCPM Live** · experimental | Runs on your computer. Hears you, sees the screen and answers in text. | [Studio’s MiniCPM server](docs/local.md#minicpm-live) |
+
+**If your AI doesn’t answer, Aviator asks the next one.** It sends the same request and a picture of your screen to ChatGPT or Claude, if you are signed in to Codex or Claude Code, and then to services whose key you saved. This also happens if you chose a model on your own computer. To keep everything there, sign out of both and save no keys.
+
+### With your Claude plan
+
+Anthropic [doesn’t permit other apps](https://code.claude.com/docs/en/legal-and-compliance) to send requests through your plan. Aviator starts the Claude Code that you installed yourself, and the rules don’t clearly say whether that is fine. Decide for yourself, or use another connection.
 
 <details>
-<summary>Signing in, changing models and tuning voice speed</summary>
+<summary>Signing in, changing models and tuning the speed</summary>
 
-- **ChatGPT.** Select **Sign in** or run `codex login`. Opensky keeps Codex ready between requests. On supported models such as [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), choosing **Fast** or **Ultrafast** also shortens the pause that ends a command from 360 to 260 ms. Both can use more of your allowance. If you pause mid-sentence, stick with **Use Codex settings**. A failed request never switches you to API billing.
-- **Gemini Live.** Use the mic to start sharing. **Stop** ends both streams. In text-only mode, Opensky sends images on demand. Replies appear as text in the bar.
-- **OpenAI Realtime.** Try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) for short commands. Opensky uploads a screenshot when you start speaking and sends a fresh one if the screen has changed by the time you pause. Select a model or enter its ID. A saved choice overrides `OPENSKY_MODEL`.
-- **OpenAI-compatible API.** Open [Settings → Connection](docs/screenshots/custom.png) and enter the model ID your gateway uses. With `https://gateway.example.com/v1` as the base URL, Opensky sends requests to `/v1/chat/completions`. For a server on this computer, you can use an address like `http://127.0.0.1:8080/v1`. Leave the key blank for a server that accepts anonymous requests. For voice, start [local Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. [What the server receives and how to set an environment key](SECURITY.md#custom-gateways).
+- **ChatGPT.** Select **Sign in** or run `codex login`. Aviator keeps Codex ready between requests. On supported models such as [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), choosing **Fast** or **Ultrafast** also shortens the pause that ends a command from 360 to 260 ms. Both can use more of your allowance. If you pause mid-sentence, stick with **Use Codex settings**. A failed request never switches you to API billing.
+- **Gemini Live.** Use the mic to start sharing. **Stop** ends both streams. In text-only mode, Aviator sends images on demand. Replies appear as text in the bar.
+- **OpenAI Realtime.** Try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) for short commands. Aviator uploads a screenshot when you start speaking and sends a fresh one if the screen has changed by the time you pause. Select a model or enter its ID. A saved choice overrides `OPENSKY_MODEL`.
+- **OpenAI-compatible API.** Open [Settings → Connection](docs/screenshots/custom.png) and enter the model ID your gateway uses. With `https://gateway.example.com/v1` as the base URL, Aviator sends requests to `/v1/chat/completions`. For a server on this computer, you can use an address like `http://127.0.0.1:8080/v1`. Leave the key blank for a server that accepts anonymous requests. For voice, start [local Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. [What the server receives and how to set an environment key](SECURITY.md#custom-gateways).
 - **Vercel AI Gateway.** In **Settings → Connection**, choose **Vercel AI Gateway**, paste your gateway key and [pick a model](docs/screenshots/vercel.png). The default is [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast). It uses a higher-priced tier. For continuous voice and video, use **Gemini Live · Google AI Studio** with a Google key. The list shows models that advertise image input and tool calls. You can also enter a custom `provider/model` ID. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. Vercel and the model provider receive the transcript and screen images when you need the model.
 - **API keys.** Paste your key in Settings or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY` or `OPENAI_API_KEY` before launch. Both OpenRouter options share one key. Switching providers turns off automatic listening until you enable it again.
-- **Ollama.** Start Ollama, run `ollama pull qwen3-vl:2b-instruct` and select the model in Settings. Opensky connects to `127.0.0.1:11434`. Disable Ollama’s cloud features for offline use.
+- **Ollama.** Start Ollama, run `ollama pull qwen3-vl:2b-instruct` and select the model in Settings. Aviator connects to `127.0.0.1:11434`. Disable Ollama’s cloud features for offline use.
 
 </details>
 
 ## What does it cost?
 
-Opensky is free. Built-in commands and [local models](docs/local.md) have no API fees. ChatGPT uses your Codex allowance.
+Aviator is free. Built-in commands and [models on your computer](docs/local.md) cost nothing per request. ChatGPT and Claude use up the limits of your plan.
 
-For paid APIs, I assumed 30 six-second voice commands per hour, one action and a follow-up per command, and a new session every three commands.
+For paid APIs, this is an estimate by the Opensky project in US dollars: 30 voice commands of six seconds per hour, each with one action and one more request, and a new session after every three.
 
 | Connection | 1 hour | 5 hours | 8 hours |
 | --- | ---: | ---: | ---: |
@@ -271,15 +166,11 @@ For paid APIs, I assumed 30 six-second voice commands per hour, one action and a
 | Gemini Live · 10 min of sharing per hour | $0.63 | $3.15 | $5.04 |
 | Gemini Live · 60 min of sharing per hour | $3.08 | $15.39 | $24.63 |
 
-Both Gemini Live estimates cover the same 30 commands. The difference is how long you leave sharing on between requests. [See the rates and adjust the estimate for your own use](docs/costs.md). All amounts are in USD.
+Both rows for Gemini Live have the same 30 commands. The difference is how long you leave it listening in between. [See the prices behind this](docs/costs.md).
 
 ## Local commands
 
-Type one command at a time to skip the model. If you’re already sharing your screen or mic, press **Stop** first to end that stream.
-
-Try `open downloads`, `next tab`, `zoom in`, `double click` and `bold the selection`. For a follow-up, enter `scroll down a bit`, then `a little more` within 15 seconds. With local Whisper, the same shortcuts work by voice with Ollama, MonstarX Studio, Vercel AI Gateway and OpenAI-compatible APIs.
-
-[Browse the local commands and see what stays on your computer →](docs/commands.md)
+These work without an AI. Type one at a time. If Aviator is listening, press **Stop** first.
 
 | Type this | What happens |
 | --- | --- |
@@ -292,11 +183,27 @@ Try `open downloads`, `next tab`, `zoom in`, `double click` and `bold the select
 | `screenshot` | Copy the screen to the clipboard, replacing its contents. |
 | `record 3` | Save a silent WebM in Movies or Videos. Choose 1–15 seconds. |
 
-I ran `label` 20 times on an Apple Silicon Mac with the bar already open. The median was **7.7 ms** and the 95th percentile was **10.1 ms** from submission to the overlay update, before the screen refreshed. Try `npm run smoke` on your machine.
+Also try `next tab`, `zoom in`, `double click` and `bold the selection`. After `scroll down a bit`, `a little more` works for 15 seconds. With local Whisper, you can say the same commands.
+
+[All commands, and what stays on your computer](docs/commands.md)
+
+## How fast is it?
+
+Simple commands don’t wait for an AI, so they feel immediate. The Opensky project measured this on a Mac with an M3 Max chip and a generated voice. We haven’t repeated it with Aviator.
+
+| What | Time |
+| --- | ---: |
+| Say “scroll down” with local Whisper, until the page moves | **266 ms** |
+| Ask Gemini 4 Live for a label, until it is ready to act | **1.31 s** |
+| Ask a small model on the same Mac to point at a button | **1.14 s** |
+
+These are three different tasks, so don’t compare them with each other. [How it was measured](docs/latency.md) · [Set up fast voice](docs/fast-voice.md) · [Raw data](docs/benchmarks/README.md)
+
+**How does it compare with Skydive, Claude’s computer use and Gemini?** We [compared them](https://www.webutilspro.com/guides/ai-computer-control), and we also say when you should take one of them instead.
 
 ## Build from source
 
-Use Node.js 24 and npm. On Linux, install the [desktop tools](docs/linux.md) first.
+You need Node.js 24 and npm. On Linux, install the [desktop tools](docs/linux.md) first.
 
 ```sh
 git clone https://github.com/DHIMANvivek/opensky-voice.git
@@ -316,10 +223,41 @@ npm start
 | `npm run dist` | Build installers and archives for your platform. |
 | `npm run test:local -- ollama` | [Test a local model](docs/latency.md#local-models) on the sample screenshots. |
 
-If you try Opensky on a new desktop, I’d love to hear which shortcuts worked and whether the clicks landed where you expected. [Report a bug](https://github.com/DHIMANvivek/opensky-voice/issues/new?template=bug.yml) or [find your way around the code](CONTRIBUTING.md).
+## Help us make it better
+
+Aviator is open source, and everybody can add to it. Tried it on a new desktop? [Tell us](https://github.com/DHIMANvivek/opensky-voice/issues/new?template=bug.yml) which keys worked and whether the clicks landed where you expected. Want to change something? [Find your way around the code](CONTRIBUTING.md).
+
+## Built on Opensky
+
+Aviator started as a copy of [Opensky](https://github.com/saadkamal/opensky), by Saad Kamal and contributors. Their work is the base of this app. These two videos are theirs too, recorded on Linux. They show Opensky, so the bar looks different.
+
+**Shopping by voice** · 33 seconds
+
+[![Watch the 33-second Opensky demo of shopping by voice on Linux](docs/demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
+
+**From a game of 2048 to a new wallpaper** · 3 minutes 40 seconds
+
+[![Play the 3 minute 40 second Opensky desktop demo on Linux](docs/demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
+
+The pauses are cut, and the voice was added later. [How they were recorded](https://saadkamal.github.io/opensky/#recording) · [How Opensky works inside](https://saadkamal.github.io/opensky/inside-opensky/) · [Opensky’s guide in 74 languages](docs/languages/README.md)
+
+<details>
+<summary>Download the original Opensky instead</summary>
+
+These are Saad Kamal’s downloads, without our changes. The Opensky project signed them for Mac and Windows.
+
+[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS)
+
+| Desktop | Download | First launch |
+| --- | --- | --- |
+| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | Open the DMG and drag Opensky to Applications. |
+| Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
+| Linux · x64 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
+
+</details>
 
 ## License
 
-Opensky is an independent project. You can use, change and fork the app under the [MIT license](LICENSE). The desktop drivers, tests and artwork are here too. You don’t need an Opensky account or a private backend. Third-party tools, models and hosted services have their own terms. [Benchmark credits](demo/README.md#credits).
+[MIT](LICENSE). You can use, change and share Aviator. Copyright 2026 Saad Kamal and Opensky contributors, with changes by [Vivek Dhiman](https://github.com/DHIMANvivek) and contributors. Other tools, models and services have their own terms. [Credits for the speed tests](demo/README.md#credits)
 
-Copyright 2026 Saad Kamal and Opensky contributors.
+Aviator is an independent project. It isn’t affiliated with Opensky, OpenAI, Anthropic, Google or Microsoft.
